@@ -139,7 +139,7 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
                 //else if (prefabInst.TryGetComponent(out СuttlefishController cuttleController))
                 //    cuttleController.Init(audioManager, fishAdditionalComponentManager);
                 PrefabNamingTaging(prefabInst, fishPermament.Level, GameStaticInfo.NAME_PERMAMENT, GameStaticInfo.TAG_ENTITY);
-                enemyPermControl.Init();
+                enemyPermControl.ReInit();
                 fishPermament.SetRandomProgress();
                 fishPermament.OnFishDie += DeactivateRespawnPrefab;
                 fishCompPool[currentInd] = fishPermament;

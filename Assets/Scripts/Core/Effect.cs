@@ -1,15 +1,17 @@
 using System;
 
-public enum FishEffectType {//pos or neg (+/-)
+public enum FishEffectType {//pos or neg (+/-) is visualize in ui (u) is visualize in world (w)
+    StunInitiator=-2,   //+ 
     None = -1,
-    Shield,             //+
-    CurrentSpeed,       //+
-    Stun,               //-
-    StunInitiator,      //+
-    SprintSpeed,        //+
-    FreezeTime,         //+
-    Poison,             //-
-    Blindness           //-
+    Shield,             //+ u w
+    CurrentSpeed,       //+ u w
+    Stun,               //- u w
+    SprintSpeed,        //+ u
+    FreezeTime,         //+ u
+    Poison,             //- u w
+    Blindness,          //- u
+    Bleeding,           //- u w
+    Aggressiveness      //+ u
 }
 
 
@@ -48,8 +50,7 @@ public abstract class Effect {
 
         LeftTime -= delta/*deltaTime*/;
 
-        if (LeftTime <= 0f || Enabled == false) {
-            Enabled = false;
+        if (LeftTime <= 0f && Enabled != false) {
             DeactivateEffect();
         }
     }
@@ -70,6 +71,7 @@ public abstract class Effect {
     /// dont use by user, only after onenable = false set
     /// </summary>
     public void DeactivateEffect() {
+        Enabled = false;
         OnExpire();
         OnEffeñtExpire?.Invoke(Type);
     }

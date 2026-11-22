@@ -12,11 +12,8 @@ public interface IFishPoolService : IEnumerable<FishStatsController> {
     FishStatsController GetAt(int index);
 
     void Init(Transform PoolParent);
-    void InitialSpawnPrefabs(/*FishLevel playerLvl*/);
-    //int GetObjIndexFromPool(FishLevel level, GameObject obj);
+    void InitialSpawnPrefabs();
     bool TryGetFish(GameObject fishObject, out FishStatsController fish);
-    //Fish GetFishByIndex(int index);
-    //void PrefabNamingTaging(GameObject prefab, FishLevel level);
 
     void OnDestroy();
 }

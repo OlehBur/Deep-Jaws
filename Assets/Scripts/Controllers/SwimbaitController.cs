@@ -74,19 +74,21 @@ public class SwimbaitController : MonoBehaviour {
         float chance = 0;
         bool isHasSprint = false;
 
-        if (effectManager != null 
+        if (effectManager != null
             && effectManager.ActiveEffects.TryGetValue(FishEffectType.SprintSpeed, out Effect sprintEffect))
             isHasSprint = sprintEffect != null && sprintEffect.Enabled;
 
         if (fish.Level >= GameStaticInfo.SHARK_INDEX_BARRIER)
             chance = 1f;
         else {
-
             chance = (float)fish.Level;
             chance *= isHasSprint ?
                 BREAK_CHANCE_SPRINT_MULT : BREAK_CHANCE_DEFAULT_MULT;
         }
 
-        return chance > Random.value;
+        chance = 1f;
+        Debug.LogWarning("Bait brake chance always 100%");
+
+        return chance >= Random.value;
     }
 }

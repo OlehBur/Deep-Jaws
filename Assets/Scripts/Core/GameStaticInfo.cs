@@ -130,7 +130,7 @@ public static class GameStaticInfo {
     public static readonly Color SUCCESS_SIGN_IN_COLOR = new Color(0.678066f, 1f, 0.5707547f, 1f);
 
     //ui
-    public const float MAX_EFFECTS_CNT = 5; // max effects count that can be displayed in the UI
+    public static int MAX_EFFECTS_CNT = Enum.GetValues(typeof(FishEffectType)).Length - 2; // max effects count that can be displayed in the UI
 
     //animators
     public static readonly int GROUNDBAITE_ANIM_DISAPPEAR = Animator.StringToHash("Disappearance");
@@ -174,6 +174,9 @@ public static class GameStaticInfo {
     public const int GROUNDBAIT_SCORE = 2;
     public const int SWIMBAIT_SCORE = 30;
     public const int SWIMBAIT_DAMAGE = 7;
+
+    //effects
+
 
     //world
     private const string LAYER_ENTITY = "Entity"; //layer for entities, where fish are located

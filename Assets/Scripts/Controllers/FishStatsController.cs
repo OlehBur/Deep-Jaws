@@ -38,6 +38,7 @@ public class FishStatsController : MonoBehaviour {
     public bool IsActive { get; set; } = false;
     public bool IsVisible { get; set; } = false;
     public bool IsPlayer { get; set; } = false;
+    public bool IsAggressive { get; set; } = false;
     /// <summary>
     /// for game pool on delegates (async method)
     /// </summary>
@@ -99,8 +100,8 @@ public class FishStatsController : MonoBehaviour {
 
     public void ActivateCinematic(bool isActive) {//for cutscenes
         rb.isKinematic = isActive;
-        rb.interpolation = isActive ? 
-            RigidbodyInterpolation.None 
+        rb.interpolation = isActive ?
+            RigidbodyInterpolation.None
             : RigidbodyInterpolation.Interpolate;
 
         rb.constraints = isActive ?
@@ -260,6 +261,11 @@ public class FishStatsController : MonoBehaviour {
         bool sameLevelLegimate = other.Level == Level && other.Progress <= Progress; // same level and <= progress
         bool allowSameLvlPlayerAtack = GameModeWnd.CurrentMode == GameMode.Hard;
         bool isShark = Level >= GameStaticInfo.SHARK_INDEX_BARRIER;
+
+        if (IsAggressive)//Aggressive fish may attack each other regardless of their level
+            return true;
+        else if (other.IsAggressive)//but non-aggressive ones will not attack when encountering aggressive ones (regardless of size,  shark will be afraid of a bass)
+            return false;
 
         if (IsPlayer)
             return (smallerLvl || sameLevelLegimate);//other is weaker or equal to player

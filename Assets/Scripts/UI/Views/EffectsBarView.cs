@@ -1,78 +1,91 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using VContainer;
 
 
 public class EffectsBarView : MonoBehaviour {
-    [SerializeField] RectTransform iconsParent;
-    [SerializeField] RectTransform shieldIcon;
-    [SerializeField] RectTransform stunIcon;
-    [SerializeField] RectTransform sprintIcon;
-    [SerializeField] RectTransform currentIcon;
-    [SerializeField] RectTransform timeIcon;
-    [SerializeField] RectTransform poisonIcon;
-    [SerializeField] RectTransform blindnessIcon;
-    [SerializeField] Image shieldIconImg;
-    [SerializeField] Image stunIconImg;
-    [SerializeField] Image sprintIconImg;
-    [SerializeField] Image currentIconImg;
-    [SerializeField] Image timeIconImg;
-    [SerializeField] Image poisonIconImg;
-    [SerializeField] Image blindnessIconImg;
-
+    [SerializeField] EffectsBarWrapper effectsBar;
 
     [Inject] private readonly IPlayerFishPoolService _playerFishPoolService;
 
-    public static readonly Vector2[] iconsPositionsMultipliers1 = new Vector2[1] { new Vector2(.5f, .7f) };
+    public static readonly Vector2[] iconsPositionsMultipliers1 = new Vector2[1] {
+        new Vector2(.5f, .7f)
+    };
     public static readonly Vector2[] iconsPositionsMultipliers2 = new Vector2[2]{
-            new Vector2(.35f,.7f),
-            new Vector2(.65f,.7f)
+        new Vector2(.38f,.7f),
+        new Vector2(.62f,.7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers3 = new Vector2[3] {
-            new Vector2(.17f, .7f),
-            new Vector2(.5f, .7f),
-            new Vector2(.83f, .7f)
+        new Vector2(.26f, .7f),
+        new Vector2(.5f, .7f),
+        new Vector2(.74f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers4 = new Vector2[4] {
-            new Vector2(.35f, .2f),
-            new Vector2(.65f, .2f),
-            new Vector2(.35f, .7f),
-            new Vector2(.65f, .7f),
+        new Vector2(.14f, .7f),
+        new Vector2(.38f, .7f),
+        new Vector2(.62f, .7f),
+        new Vector2(.86f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers5 = new Vector2[5] {
-            new Vector2(.17f, .7f),
-            new Vector2(.5f, .7f),
-            new Vector2(.83f, .7f),
-            new Vector2(.35f, .2f),
-            new Vector2(.65f, .2f),
+        new Vector2(.02f, .7f),
+        new Vector2(.26f, .7f),
+        new Vector2(.5f, .7f),
+        new Vector2(.74f, .7f),
+        new Vector2(.98f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers6 = new Vector2[6] {
-        new Vector2(.17f, .7f),
-            new Vector2(.5f, .7f),
-            new Vector2(.83f, .7f),
-            new Vector2(.17f, .2f),
-            new Vector2(.5f, .2f),
-            new Vector2(.83f, .2f),
+        new Vector2(.02f, .7f),
+        new Vector2(.26f, .7f),
+        new Vector2(.5f, .7f),
+        new Vector2(.74f, .7f),
+        new Vector2(.98f, .7f),
+
+        new Vector2(.5f, .2f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers7 = new Vector2[7] {
-        new Vector2(.17f, .7f),
-            new Vector2(.5f, .7f),
-            new Vector2(.83f, .7f),
-            new Vector2(.17f, .2f),
-            new Vector2(.5f, .2f),
-            new Vector2(.83f, .2f),
-            new Vector2(.5f, -.3f),
+        new Vector2(.02f, .7f),
+        new Vector2(.26f, .7f),
+        new Vector2(.5f, .7f),
+        new Vector2(.74f, .7f),
+        new Vector2(.98f, .7f),
+
+        new Vector2(.38f,.2f),
+        new Vector2(.62f,.2f)
     };
-    public static readonly Vector2[][] iconsPositionsMultipliers = new Vector2[7][] {
+    public static readonly Vector2[] iconsPositionsMultipliers8 = new Vector2[8] {
+        new Vector2(.02f, .7f),
+        new Vector2(.26f, .7f),
+        new Vector2(.5f, .7f),
+        new Vector2(.74f, .7f),
+        new Vector2(.98f, .7f),
+
+        new Vector2(.26f, .2f),
+        new Vector2(.5f, .2f),
+        new Vector2(.74f, .2f)
+    };
+    public static readonly Vector2[] iconsPositionsMultipliers9 = new Vector2[9] {
+        new Vector2(.02f, .7f),
+        new Vector2(.26f, .7f),
+        new Vector2(.5f, .7f),
+        new Vector2(.74f, .7f),
+        new Vector2(.98f, .7f),
+
+        new Vector2(.14f, .2f),
+        new Vector2(.38f, .2f),
+        new Vector2(.62f, .2f),
+        new Vector2(.86f, .2f)
+    };
+    public static readonly Vector2[][] iconsPositionsMultipliers = new Vector2[9][] {
         iconsPositionsMultipliers1,
         iconsPositionsMultipliers2,
         iconsPositionsMultipliers3,
         iconsPositionsMultipliers4,
         iconsPositionsMultipliers5,
         iconsPositionsMultipliers6,
-        iconsPositionsMultipliers7
+        iconsPositionsMultipliers7,
+        iconsPositionsMultipliers8,
+        iconsPositionsMultipliers9
     };
 
     private readonly Dictionary<FishEffectType, RectTransform> _effectsSlotsMatch = new Dictionary<FishEffectType, RectTransform> { };
@@ -80,15 +93,16 @@ public class EffectsBarView : MonoBehaviour {
     private EffectManager _playerEffectManager;
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
-        _effectsSlotsMatch[FishEffectType.Shield] = shieldIcon;
-        _effectsSlotsMatch[FishEffectType.Stun] = stunIcon;
-        _effectsSlotsMatch[FishEffectType.SprintSpeed] = sprintIcon;
-        _effectsSlotsMatch[FishEffectType.CurrentSpeed] = currentIcon;
-        _effectsSlotsMatch[FishEffectType.FreezeTime] = timeIcon;
-        _effectsSlotsMatch[FishEffectType.Poison] = poisonIcon;
-        _effectsSlotsMatch[FishEffectType.Blindness] = blindnessIcon;
+        _effectsSlotsMatch[FishEffectType.Shield] = effectsBar.shieldIcon;
+        _effectsSlotsMatch[FishEffectType.Stun] = effectsBar.stunIcon;
+        _effectsSlotsMatch[FishEffectType.SprintSpeed] = effectsBar.sprintIcon;
+        _effectsSlotsMatch[FishEffectType.CurrentSpeed] = effectsBar.currentIcon;
+        _effectsSlotsMatch[FishEffectType.FreezeTime] = effectsBar.timeIcon;
+        _effectsSlotsMatch[FishEffectType.Poison] = effectsBar.poisonIcon;
+        _effectsSlotsMatch[FishEffectType.Blindness] = effectsBar.blindnessIcon;
+        _effectsSlotsMatch[FishEffectType.Bleeding] = effectsBar.bleedingIcon;
+        _effectsSlotsMatch[FishEffectType.Aggressiveness] = effectsBar.aggressIcon;
 
         _playerFishPoolService.OnPlayerRespawn += PlayerReConnect;
     }
@@ -112,7 +126,7 @@ public class EffectsBarView : MonoBehaviour {
         _playerEffectManager = fish.GetComponent<EffectManager>();
         _playerEffectManager.OnEffectChanges += IconsUpdBehaviour;
 
-        DisactivateDefaultIcons();
+        DisactivateWorldIcons();
         EffectsProgressReset();
 
         //upd icons pos of spawn effects
@@ -124,20 +138,11 @@ public class EffectsBarView : MonoBehaviour {
     /// <summary>
     /// deactivates icons visualized above the fish , since the player has a more detailed visualization in the interface
     /// </summary>
-    void DisactivateDefaultIcons() {
+    void DisactivateWorldIcons() {
         //Debug.LogWarning("Fish Prefab: Init icons parent in Effect Manager");
         _playerEffectManager.IconsParentObj.SetActive(false);
 
-        if (shieldIcon == null)//or eny other (only for editor debug)
-            return;
-
-        shieldIcon.gameObject.SetActive(false);
-        stunIcon.gameObject.SetActive(false);
-        sprintIcon.gameObject.SetActive(false);
-        currentIcon.gameObject.SetActive(false);
-        timeIcon.gameObject.SetActive(false);
-        poisonIcon.gameObject.SetActive(false);
-        blindnessIcon.gameObject.SetActive(false);
+        _playerEffectManager.SetAllWorldIconsActive(false);
     }
 
     /// <summary>
@@ -146,63 +151,18 @@ public class EffectsBarView : MonoBehaviour {
     /// <param name="effectType"></param>
     /// <param name="effect"></param>
     void SetEffectProgress(FishEffectType effectType, Effect effect) {
-        float progress = (effect != null) ? effect.LeftTime / effect.Duration : 0f;
+        if (EffectManager.IsVisibleEffect(effectType, true)) {
+            float progress = (effect != null) ? effect.LeftTime / effect.Duration : 0f;
 
-        switch (effectType) {
-            case FishEffectType.Stun:
-            stunIconImg.fillAmount = progress;
-            stunIcon.transform.parent.gameObject.SetActive(stunIconImg.fillAmount != 0);
-            break;
-
-            case FishEffectType.Shield:
-            shieldIconImg.fillAmount = progress;
-            shieldIcon.transform.parent.gameObject.SetActive(shieldIconImg.fillAmount != 0);
-            break;
-
-            case FishEffectType.CurrentSpeed:
-            currentIconImg.fillAmount = progress;
-            currentIcon.transform.parent.gameObject.SetActive(currentIconImg.fillAmount != 0);
-            break;
-
-            case FishEffectType.SprintSpeed:
-            sprintIconImg.fillAmount = progress;
-            sprintIcon.transform.parent.gameObject.SetActive(sprintIconImg.fillAmount != 0);
-            break;
-
-            case FishEffectType.FreezeTime:
-            timeIconImg.fillAmount = progress;
-            timeIcon.transform.parent.gameObject.SetActive(timeIconImg.fillAmount != 0);
-            break;
-
-            case FishEffectType.Poison:
-            poisonIconImg.fillAmount = progress;
-            poisonIcon.transform.parent.gameObject.SetActive(poisonIconImg.fillAmount != 0);
-            break;
-
-            case FishEffectType.Blindness:
-            blindnessIconImg.fillAmount = progress;
-            blindnessIcon.transform.parent.gameObject.SetActive(blindnessIconImg.fillAmount != 0);
-            break;
-
+            //Debug.Log($"{effectType}: {progress}");
+            effectsBar.SetIconProgress(effectType, progress);
+            effectsBar.SetActivateIcon(effectType, progress != 0/*effect.Enabled*/);
         }
     }
 
     void EffectsProgressReset() {
-        shieldIcon.transform.parent.gameObject.SetActive(false);
-        stunIcon.transform.parent.gameObject.SetActive(false);
-        currentIcon.transform.parent.gameObject.SetActive(false);
-        sprintIcon.transform.parent.gameObject.SetActive(false);
-        timeIcon.transform.parent.gameObject.SetActive(false);
-        poisonIcon.transform.parent.gameObject.SetActive(false);
-        blindnessIcon.transform.parent.gameObject.SetActive(false);
-
-        stunIconImg.fillAmount = 0;
-        shieldIconImg.fillAmount = 0;
-        currentIconImg.fillAmount = 0;
-        sprintIconImg.fillAmount = 0;
-        timeIconImg.fillAmount = 0;
-        poisonIconImg.fillAmount = 0;
-        blindnessIconImg.fillAmount = 0;
+        effectsBar.DisableAllEffectIcons();
+        effectsBar.ResetEffectsProgress();
     }
 
     /// <summary>
@@ -213,6 +173,7 @@ public class EffectsBarView : MonoBehaviour {
     void IconsUpdBehaviour(FishEffectType type, bool isAdded) {
         if (type == FishEffectType.StunInitiator)
             return;
+
         //repos
         int effectsCnt = _playerEffectManager.GetActiveEffectCnt(TypeEffects.VisibleUI)/*activeEffects.Count*/;
 
@@ -221,15 +182,17 @@ public class EffectsBarView : MonoBehaviour {
 
         if (effectsCnt > 0) {//reposing
             int effectIconInd = 0;
+
             foreach (FishEffectType currType in _playerEffectManager.ActiveEffects.Keys) {
                 if (!EffectManager.IsVisibleEffect(currType, true)
                     || _playerEffectManager.ActiveEffects[currType] == null || !_playerEffectManager.ActiveEffects[currType].Enabled)
                     continue;
 
-                //Debug.Log(effectsCnt - 1 + " " + effectIconInd);
+                //Debug.Log($"effects:{effectsCnt - 1}, pos:{effectIconInd}, curr: {currType}");
+
                 Vector2 newPos = new Vector2(
-                    iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].x * iconsParent.rect.width,
-                    iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].y * iconsParent.rect.height);
+                    iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].x * effectsBar.iconsParent.rect.width,
+                    iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].y * effectsBar.iconsParent.rect.height);
                 //Debug.LogWarning(iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].x + " "
                 //+ iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].y);
 

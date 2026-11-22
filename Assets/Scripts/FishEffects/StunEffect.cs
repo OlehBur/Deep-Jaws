@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public class StunEffect : Effect {
-    private Rigidbody _rb;
+    private readonly Rigidbody _rb;
 
 
     public StunEffect(Rigidbody rb) {

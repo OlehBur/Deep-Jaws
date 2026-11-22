@@ -43,7 +43,7 @@ public class FishController : MonoBehaviour, IFish {
 
 
 
-    public void Init() {
+    public void ReInit() {
         CurrentTarget = null; // Reset current target when enabled
 
         _rb = (_rb == null) ?
@@ -61,6 +61,8 @@ public class FishController : MonoBehaviour, IFish {
             JoyAxis.Axis = Vector2.zero;
             JoyAxis.OnAxisChanged += OnMove;
         }
+
+        fish.OnFishUpdateSize -= OnUpdateCollider;
         fish.OnFishUpdateSize += OnUpdateCollider;
 
         SleepPhysics();

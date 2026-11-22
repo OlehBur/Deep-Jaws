@@ -67,7 +67,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
             newPlayerFish.IsPlayer = true;
             newPlayerFish.OnFishDie += FishDieAct;
             newPlayerFish.OnFishLvlUp += PlayerLvlUpAct;
-            fishControl.Init();
+            fishControl.ReInit();
 
             _playerPool[playerInd] = playerPrefab;
             _playerPoolComp[playerInd] = newPlayerFish;

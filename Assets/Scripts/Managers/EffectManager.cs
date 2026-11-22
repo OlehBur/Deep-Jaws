@@ -12,6 +12,7 @@ public enum TypeEffects {
     Positive
 }
 
+
 public class EffectManager : MonoBehaviour {
     [Header("Icons for effects (World)")]
     [field: SerializeField] public GameObject IconsParentObj { get; private set; }
@@ -19,6 +20,7 @@ public class EffectManager : MonoBehaviour {
     [SerializeField] GameObject stunIcon;
     [SerializeField] GameObject currentIcon;
     [SerializeField] GameObject poisonIcon;
+    [SerializeField] GameObject bleedingIcon;
 
     [Header("Depend Components")]
     [SerializeField] Rigidbody rb;
@@ -43,7 +45,9 @@ public class EffectManager : MonoBehaviour {
 
     private const float X_OFFSET_DOUBLE = .6f;
     private const float X_OFFSET_TRIPLE = 1.2f;
-    private const float X_OFFSET_FOURTH = 1.8f;
+    private const float X_OFFSET_QUADRUPLE = 1.8f;
+    private const float X_OFFSET_QUINTUPLE = 2.4f;
+    //private const float X_OFFSET_SEXTUPLE = 1.8f;
     //private const float Y_OFFSET = 2f;
 
     private const float MIN_VOLUME = 0.01f;
@@ -85,9 +89,9 @@ public class EffectManager : MonoBehaviour {
     public bool IsNoNegativeEffects() {
         return !(IsEffectActive(FishEffectType.Stun)
             || IsEffectActive(FishEffectType.Blindness)
+            || IsEffectActive(FishEffectType.Bleeding)
             || IsEffectActive(FishEffectType.Poison));
     }
-
 
     public int GetActiveEffectCnt(TypeEffects key) {
         int cnt = 0;
@@ -132,9 +136,10 @@ public class EffectManager : MonoBehaviour {
     /// <returns></returns>
     public static bool IsVisibleEffect(FishEffectType type, bool isUi) {
         if (isUi)
-            return type != FishEffectType.StunInitiator;
-        else
-            return type != FishEffectType.Blindness && type != FishEffectType.SprintSpeed
+            return type != FishEffectType.None && type != FishEffectType.StunInitiator;
+        else//if world icons
+            return type != FishEffectType.None && type != FishEffectType.Aggressiveness
+                && type != FishEffectType.Blindness && type != FishEffectType.SprintSpeed//player effects
                 && type != FishEffectType.FreezeTime && type != FishEffectType.StunInitiator;
     }
 
@@ -189,6 +194,14 @@ public class EffectManager : MonoBehaviour {
         OnEffectChanges?.Invoke(type, false);
     }
 
+    public void SetAllWorldIconsActive(bool active) {
+        shieldIcon.SetActive(active);
+        stunIcon.SetActive(active);
+        currentIcon.SetActive(active);
+        poisonIcon.SetActive(active);
+        bleedingIcon.SetActive(active);
+    }
+
     //optimization for FixedUpdate
     private void UpdateSpeedEffectsFlag() {
         _hasSpeedEffects = IsEffectActive(FishEffectType.SprintSpeed) ||
@@ -210,14 +223,14 @@ public class EffectManager : MonoBehaviour {
         int visibleEffectsCnt = GetActiveEffectCnt(TypeEffects.VisibleWorld);
         float[] XOffsets = GetIconOffsets(visibleEffectsCnt);
 
-        // deactivate all icons 
-        SetAllIconsActive(false);
+        // deactivate all world icons 
+        SetAllWorldIconsActive(false);
 
         //only needed icons activation and positioning
         int index = 0;
         foreach (var kvp in ActiveEffects) {
             if (kvp.Value != null && kvp.Value.Enabled && IsVisibleEffect(kvp.Key, false)) {
-                SetIconActive(kvp.Key, true, XOffsets[index]);
+                SetWorldIconActive(kvp.Key, true, XOffsets[index]);
                 index++;
             }
         }
@@ -228,24 +241,19 @@ public class EffectManager : MonoBehaviour {
             1 => new float[1] { 0f },
             2 => new float[2] { -X_OFFSET_DOUBLE, X_OFFSET_DOUBLE },
             3 => new float[3] { -X_OFFSET_TRIPLE, 0, X_OFFSET_TRIPLE },
-            4 => new float[4] { -X_OFFSET_FOURTH, -X_OFFSET_DOUBLE, X_OFFSET_DOUBLE, X_OFFSET_FOURTH },
+            4 => new float[4] { -X_OFFSET_QUADRUPLE, -X_OFFSET_DOUBLE, X_OFFSET_DOUBLE, X_OFFSET_QUADRUPLE },
+            5 => new float[5] { -X_OFFSET_QUINTUPLE, -X_OFFSET_TRIPLE, 0, X_OFFSET_TRIPLE, X_OFFSET_QUINTUPLE },
             _ => new float[1] { 0f }
         };
     }
 
-    private void SetAllIconsActive(bool active) {
-        shieldIcon.SetActive(active);
-        stunIcon.SetActive(active);
-        currentIcon.SetActive(active);
-        poisonIcon.SetActive(active);
-    }
-
-    private void SetIconActive(FishEffectType type, bool active, float xOffset) {
+    private void SetWorldIconActive(FishEffectType type, bool active, float xOffset) {
         GameObject icon = type switch {
             FishEffectType.Shield => shieldIcon,
             FishEffectType.Stun => stunIcon,
             FishEffectType.CurrentSpeed => currentIcon,
             FishEffectType.Poison => poisonIcon,
+            FishEffectType.Bleeding => bleedingIcon,
             _ => null
         };
 
@@ -265,6 +273,8 @@ public class EffectManager : MonoBehaviour {
             FishEffectType.FreezeTime => CreateFreezeTimeEffect(),
             FishEffectType.Poison => CreatePoisonEffect(),
             FishEffectType.Blindness => new BlindnessEffect(),
+            FishEffectType.Bleeding => new BleedingEffect(),
+            FishEffectType.Aggressiveness => new AggressivenessEffect(this),
             _ => null
         };
     }
@@ -347,10 +357,10 @@ public class EffectManager : MonoBehaviour {
             if (IsEffectActive(type)) {
                 ActiveEffects[type].OnEffeñtExpire -= RemoveEffect;
                 ActiveEffects[type].DeactivateEffect();
-                ActiveEffects[type].Enabled = false;
+                //ActiveEffects[type].Enabled = false;
             }
 
         ActiveEffects.Clear();
-        SetAllIconsActive(false);
+        SetAllWorldIconsActive(false);
     }
 }

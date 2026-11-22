@@ -13,7 +13,8 @@ public class PoisonEffect : Effect {
         targetFish.TakeDamage(DAMAGE_AMOUNT);
 
         if (targetFish.Health <= 0)
-            Enabled = false;
+            DeactivateEffect();
+            //Enabled = false;
     }
 
     protected override void OnExpire() {
@@ -30,9 +31,8 @@ public class PoisonEffect : Effect {
             targetFish.TakeDamage(DAMAGE_AMOUNT);
 
             if (targetFish.Health <= 0)
-                Enabled = false;
-            //DeactivateEffect();
-            //Destroy(this);
+                DeactivateEffect();
+                //Enabled = false;
         }
     }
 }
