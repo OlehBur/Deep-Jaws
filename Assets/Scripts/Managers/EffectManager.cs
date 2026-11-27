@@ -144,7 +144,7 @@ public class EffectManager : MonoBehaviour {
     }
 
     public static bool IsNegativeEffect(FishEffectType type) =>
-        type == FishEffectType.Stun || type == FishEffectType.Poison || type == FishEffectType.Blindness;
+        type == FishEffectType.Stun || type == FishEffectType.Poison || type == FishEffectType.Blindness || type == FishEffectType.Bleeding;
 
     public void SetEffectInQueue(FishEffectType type, float duration) =>
         _effectQueue.Enqueue(InitNewEffect(type));
@@ -273,7 +273,7 @@ public class EffectManager : MonoBehaviour {
             FishEffectType.FreezeTime => CreateFreezeTimeEffect(),
             FishEffectType.Poison => CreatePoisonEffect(),
             FishEffectType.Blindness => new BlindnessEffect(),
-            FishEffectType.Bleeding => new BleedingEffect(),
+            FishEffectType.Bleeding => new BleedingEffect(_vfxPoolService),
             FishEffectType.Aggressiveness => new AggressivenessEffect(this),
             _ => null
         };

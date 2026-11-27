@@ -11,4 +11,5 @@ public class VFX_PrefabsInfo : ScriptableObject {
     [field: SerializeField] public GameObject SkeletParticlePrefab { get; private set; }
     [field: SerializeField] public GameObject HealParticlePrefab { get; private set; }
     [field: SerializeField] public GameObject InkParticlesPrefab { get; private set; }
+    [field: SerializeField] public GameObject BleedingParticlesPrefab { get; private set; }
 }

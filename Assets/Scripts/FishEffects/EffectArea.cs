@@ -9,8 +9,7 @@ public class EffectArea : MonoBehaviour {
             return;
 
         GameObject victimObj = other.attachedRigidbody.gameObject;
-
-        if (!other.isTrigger/* && victimObj != null*/ && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) && victimObj.TryGetComponent(out EffectManager fem)) { //if component on fish exists - apply effect
+        if (!other.isTrigger && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) && victimObj.TryGetComponent(out EffectManager fem)) { //if component on fish exists - apply effect
             fem.ApplyEffect(effectType, duration);
 
             if (victimObj.CompareTag(GameStaticInfo.TAG_PLAYER)) //if player fish, check for achievements
@@ -24,7 +23,7 @@ public class EffectArea : MonoBehaviour {
 
         GameObject victimObj = other.attachedRigidbody.gameObject;
 
-        if (!GameManager.IsGamePaused && !other.isTrigger/* && victimObj != null */
+        if (!GameManager.IsGamePaused && !other.isTrigger
             && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) && victimObj.TryGetComponent(out EffectManager fem)) {
             fem.ApplyEffect(effectType, duration);
         }

@@ -43,6 +43,9 @@ public class SwimbaitController : MonoBehaviour {
                 _vfxPoolService.ActivateObjectFromPool(FishVFX.DeadBubblesParticle, null, baiteModelCollider.transform.position, Vector3.one, Quaternion.identity);
                 fish.FeedSwimbait();
                 fish.TakeDamage(GameStaticInfo.SWIMBAIT_DAMAGE);
+
+                if (fish.TryGetComponent(out EffectManager fem))
+                    fem.ApplyEffect(FishEffectType.Bleeding, GameStaticInfo.BLEEDING_FROM_SWIMBAIT_DURATION);
             }
             else {
                 fish.ActivateCinematic(true);

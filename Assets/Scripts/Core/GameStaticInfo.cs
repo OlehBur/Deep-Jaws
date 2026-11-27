@@ -154,6 +154,7 @@ public static class GameStaticInfo {
     public const int INK_PARTICLES_POOL_CNT = 5;//CUTTLEFISH_SPAWN_COUNT / 6
     public const int HEAL_PARTICLES_POOL_MAX_CNT = 3;
     public const int SPRINT_PARTICLES_POOL_MAX_CNT = 2;
+    public const int BLEEDING_PARTICLES_POOL_MAX_CNT = 4;
 
     //fish
     public const FishLevel PLAYER_INIT_LVL = FishLevel.SeaBass; // initial level of the player fish
@@ -176,6 +177,7 @@ public static class GameStaticInfo {
     public const int SWIMBAIT_DAMAGE = 7;
 
     //effects
+    public const float BLEEDING_FROM_SWIMBAIT_DURATION = 60f;
 
 
     //world

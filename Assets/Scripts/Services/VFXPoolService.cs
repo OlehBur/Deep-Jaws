@@ -13,7 +13,8 @@ public enum FishVFX {
     BiteParticle,
     SkeletonParticle,
     InkParticles,
-    BubblesLvlUp
+    BubblesLvlUp,
+    Bleeding
 }
 
 public interface IVFXPoolService {
@@ -43,6 +44,7 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
     private GameObject[] _skeletParticlePool;
     private GameObject[] _healParticlePool;
     private GameObject[] _inkParticlesPool;
+    private GameObject[] _bleedingParticlesPool;
     private GameObject _lvlUpParticles;//only for player
 
 
@@ -60,6 +62,7 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
         InitPool(ref _inkParticlesPool, _additionalComponentsInfo.InkParticlesPrefab, GameStaticInfo.INK_PARTICLES_POOL_CNT);
         InitPool(ref _sprintLinePool, _additionalComponentsInfo.SpintLinePrefab, GameStaticInfo.SPRINT_PARTICLES_POOL_MAX_CNT);//for player only and in case respwn
         InitPool(ref _healParticlePool, _additionalComponentsInfo.HealParticlePrefab, GameStaticInfo.HEAL_PARTICLES_POOL_MAX_CNT);//for player only
+        InitPool(ref _bleedingParticlesPool, _additionalComponentsInfo.BleedingParticlesPrefab, GameStaticInfo.BLEEDING_PARTICLES_POOL_MAX_CNT);
         _lvlUpParticles = _resolver.Instantiate(_additionalComponentsInfo.LvlUpBubblesParticlPrefab, _fishAddCompPoolParent);
 
         _isPoolsInitialized = true;
@@ -116,6 +119,9 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
             break;
             case FishVFX.InkParticles:
             GetInactiveObjectFromPool(_inkParticlesPool, out objToActivate);
+            break;
+            case FishVFX.Bleeding:
+            GetInactiveObjectFromPool(_bleedingParticlesPool, out objToActivate);
             break;
             case FishVFX.BubblesLvlUp:
             objToActivate = _lvlUpParticles;
