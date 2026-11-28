@@ -91,6 +91,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!135 &3924573424886196241
 SphereCollider:
@@ -125,8 +126,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  effectType: 0
-  duration: 7
+  <EffectType>k__BackingField: 0
+  <Duration>k__BackingField: 15
+  <Collider>k__BackingField: {fileID: 3924573424886196241}
 --- !u!114 &915030806502437132
 MonoBehaviour:
   m_ObjectHideFlags: 0

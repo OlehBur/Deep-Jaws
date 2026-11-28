@@ -51,7 +51,8 @@ public class GameLifetimeScope : LifetimeScopeBase {
         MultipleInject<CaviarController>(builder);
         MultipleInject<EchoaquaController>(builder);
         MultipleInject<JellyfishController>(builder);
-        MultipleInject<SlowdownPearlController>(builder);
+        MultipleInject<NymphaeFlowerController>(builder);
+        MultipleInject<BloodbloomController>(builder);
         MultipleInject<SonicPulseControl>(builder);
         MultipleInject<ZoneController>(builder);
     }

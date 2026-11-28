@@ -1,19 +1,27 @@
+using System;
 using UnityEngine;
 
 public class EffectArea : MonoBehaviour {
-    public FishEffectType effectType;
-    public float duration;
+    [field: SerializeField] public FishEffectType EffectType { get; private set; }
+    [field: SerializeField] public float Duration { get; private set; }
+    [field: SerializeField] public Collider Collider { get; private set; }
+
+    public event Action<EffectManager> OnSuccessfullyTriggered;
+
 
     private void OnTriggerEnter(Collider other) {
         if (other.attachedRigidbody == null)
             return;
 
         GameObject victimObj = other.attachedRigidbody.gameObject;
-        if (!other.isTrigger && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) && victimObj.TryGetComponent(out EffectManager fem)) { //if component on fish exists - apply effect
-            fem.ApplyEffect(effectType, duration);
+        if (!other.isTrigger && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) 
+            && victimObj.TryGetComponent(out EffectManager effectManager)) { //if component on fish exists - apply effect
+           
+            effectManager.ApplyEffect(EffectType, Duration);
+            OnSuccessfullyTriggered?.Invoke(effectManager);
 
             if (victimObj.CompareTag(GameStaticInfo.TAG_PLAYER)) //if player fish, check for achievements
-                CheckPlayerEffectAchievents(effectType);
+                CheckPlayerEffectAchievents(EffectType);
         }
     }
 
@@ -25,7 +33,8 @@ public class EffectArea : MonoBehaviour {
 
         if (!GameManager.IsGamePaused && !other.isTrigger
             && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) && victimObj.TryGetComponent(out EffectManager fem)) {
-            fem.ApplyEffect(effectType, duration);
+            
+            fem.ApplyEffect(EffectType, Duration);
         }
     }
 

@@ -1,40 +1,71 @@
 using UnityEngine;
+using UnityEditor;
+using System.IO;
 
-public class ShaderTexuteBaker : MonoBehaviour {
-    [SerializeField] string textureName;
-    [SerializeField] Material shaderMat;
-    [SerializeField] Vector2Int textureSize;
-    [SerializeField] bool tapToBake;
-    private RenderTexture renderTex;
-    private bool prevFlag;
+public class ShaderTextureBakerWindow : EditorWindow {
+    private string textureName = "BakedTexture";
+    private Material shaderMat;
+    private Vector2Int textureSize = new Vector2Int(2048, 2048);
     private int imgCounter = 0;
 
-
-
-    void OnValidate() {
-        if (prevFlag != tapToBake) {
-            prevFlag = tapToBake;
-
-            renderTex = new RenderTexture(textureSize.x, textureSize.y, 0, RenderTextureFormat.ARGB32);
-            renderTex.Create();
-
-
-            Graphics.Blit(null, renderTex, shaderMat, 0);
-
-            Texture2D bakedTexture = new Texture2D(renderTex.width, renderTex.height, TextureFormat.ARGB32, false);
-            RenderTexture.active = renderTex;
-            bakedTexture.ReadPixels(new Rect(0, 0, renderTex.width, renderTex.height), 0, 0);
-            bakedTexture.Apply();
-            RenderTexture.active = null;
-
-            byte[] bytes = bakedTexture.EncodeToPNG();
-            string name = textureName != null ? textureName : shaderMat.name + "_" + imgCounter++;
-            System.IO.File.WriteAllBytes(Application.dataPath + "/Textures/Baked/" + name + ".png", bytes);
-
-            Debug.Log("Texture " + shaderMat.name + "_" + imgCounter + " baked.");
-            //Color debugColor = bakedTexture.GetPixel(0, 0);
-            //Debug.Log("Pixel 0,0 = " + debugColor);
-        }
+    [MenuItem("Tools/Shader Texture Baker")]
+    public static void ShowWindow() {
+        GetWindow<ShaderTextureBakerWindow>("Texture Baker");
     }
 
+    //interface
+    void OnGUI() {
+        GUILayout.Label("Shader Texture Baker Settings", EditorStyles.boldLabel);
+        EditorGUILayout.Space();
+
+        textureName = EditorGUILayout.TextField("Texture Name", textureName);
+        shaderMat = (Material)EditorGUILayout.ObjectField("Shader Material", shaderMat, typeof(Material), false);
+        textureSize = EditorGUILayout.Vector2IntField("Texture Size", textureSize);
+
+        EditorGUILayout.Space();
+
+        GUI.enabled = shaderMat != null; 
+        if (GUILayout.Button("Bake Texture", GUILayout.Height(30))) 
+            Bake();
+        GUI.enabled = true;
+
+        if (shaderMat == null) 
+            EditorGUILayout.HelpBox("Please assign a Shader Material to start baking.", MessageType.Warning);
+    }
+
+    private void Bake() {
+        string folderPath = Application.dataPath + "/Textures/Baked/";
+        if (!Directory.Exists(folderPath)) {
+            Directory.CreateDirectory(folderPath);
+        }
+
+        // render txtr logic
+        RenderTexture renderTex = new RenderTexture(textureSize.x, textureSize.y, 0, RenderTextureFormat.ARGB32);
+        renderTex.Create();
+
+        Graphics.Blit(null, renderTex, shaderMat, 0);
+
+        Texture2D bakedTexture = new Texture2D(renderTex.width, renderTex.height, TextureFormat.ARGB32, false);
+        RenderTexture.active = renderTex;
+        bakedTexture.ReadPixels(new Rect(0, 0, renderTex.width, renderTex.height), 0, 0);
+        bakedTexture.Apply();
+        RenderTexture.active = null;
+
+        //cleanup mem
+        renderTex.Release();
+        DestroyImmediate(renderTex);
+
+        byte[] bytes = bakedTexture.EncodeToPNG();
+        DestroyImmediate(bakedTexture); 
+
+        string finalName = !string.IsNullOrEmpty(textureName) ? textureName : shaderMat.name + "_" + imgCounter++;
+        string fullPath = folderPath + finalName + ".png";
+
+        File.WriteAllBytes(fullPath, bytes);
+
+        // ctrl + R
+        AssetDatabase.Refresh();
+
+        Debug.Log($"[ShaderBaker] Texture saved to: Assets/Textures/Baked/{finalName}.png");
+    }
 }

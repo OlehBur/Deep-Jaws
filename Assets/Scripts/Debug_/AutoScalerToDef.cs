@@ -5,9 +5,12 @@ using UnityEngine;
 /// the script when the initial scale is reached, if the component is disabled then the initial value will be restored
 /// </summary>
 public class AutoScalerToDef : MonoBehaviour {
-    const float SCALE_EPSILON = 0.05f; // Threshold to consider the scale as "reached"
-    private Vector3 defaultScale = new Vector3(1, 0, 1);
-    private float speed = 3f;
+    const float SCALE_EPSILON = 0.01f; // Threshold to consider the scale as "reached"
+
+    [SerializeField] Vector3 defaultScale = new Vector3(1, 0, 1);
+    [SerializeField] float speed = 3f;
+
+
 
     public void OnEnable() {
         defaultScale = /*transform.localScale*/Vector3.one;
@@ -18,7 +21,7 @@ public class AutoScalerToDef : MonoBehaviour {
         transform.localScale = Vector3.Lerp(transform.localScale, defaultScale, speed * DJTime.DeltaTime);
 
         if (V3Eq(defaultScale, transform.localScale))
-        enabled = false; // Disable this script when the scale reaches the default scale
+            enabled = false; // Disable this script when the scale reaches the default scale
     }
 
     private void OnDisable() {

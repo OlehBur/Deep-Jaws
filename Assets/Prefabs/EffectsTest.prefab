@@ -15,7 +15,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8016717779602044306
 Transform:
   m_ObjectHideFlags: 0
@@ -165,8 +165,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 3
-  duration: 7
+  <EffectType>k__BackingField: 3
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 254866497777398294}
 --- !u!1 &2425044547306838484
 GameObject:
   m_ObjectHideFlags: 0
@@ -292,8 +293,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 7
-  duration: 7
+  <EffectType>k__BackingField: 7
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 892571541550382781}
 --- !u!1 &2870412808570059795
 GameObject:
   m_ObjectHideFlags: 0
@@ -419,8 +421,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 4
-  duration: 7
+  <EffectType>k__BackingField: 4
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 2397681416623771036}
 --- !u!1 &4062439962546819977
 GameObject:
   m_ObjectHideFlags: 0
@@ -546,8 +549,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 1
-  duration: 7
+  <EffectType>k__BackingField: 1
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 2055448587300011636}
 --- !u!1 &4843575829049883516
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,8 +677,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 0
-  duration: 7
+  <EffectType>k__BackingField: 0
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 8373430552771438485}
 --- !u!1 &6801647415069961908
 GameObject:
   m_ObjectHideFlags: 0
@@ -800,8 +805,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 6
-  duration: 7
+  <EffectType>k__BackingField: 6
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 461414788541990930}
 --- !u!1 &7057104307425561132
 GameObject:
   m_ObjectHideFlags: 0
@@ -927,8 +933,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 8
-  duration: 7
+  <EffectType>k__BackingField: 8
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 1272074793205087783}
 --- !u!1 &8318169864490615031
 GameObject:
   m_ObjectHideFlags: 0
@@ -1054,8 +1061,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 2
-  duration: 7
+  <EffectType>k__BackingField: 2
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 8807570882532074816}
 --- !u!1 &8490587551689571967
 GameObject:
   m_ObjectHideFlags: 0
@@ -1181,5 +1189,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
-  effectType: 5
-  duration: 7
+  <EffectType>k__BackingField: 5
+  <Duration>k__BackingField: 7
+  <Collider>k__BackingField: {fileID: 131389590554684988}

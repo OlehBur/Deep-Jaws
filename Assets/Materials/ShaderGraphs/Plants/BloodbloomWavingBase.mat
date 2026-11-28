@@ -7,26 +7,29 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: PageNoiseEdge
-  m_Shader: {fileID: -6465566751694194690, guid: a8919e306463874458425221effa2ba0, type: 3}
+  m_Name: BloodbloomWavingBase
+  m_Shader: {fileID: -6465566751694194690, guid: a25211684b083054f8f09a8606bb500c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
+  m_LightmapFlags: 2
+  m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
-  - XRMotionVectors
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _pageTexture:
-        m_Texture: {fileID: 2800000, guid: 84d6a33239aae81479acff154c6dc2be, type: 3}
+    - _Albedo:
+        m_Texture: {fileID: 2800000, guid: a012fb057463a3047929ae9060d65aa0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Normal:
+        m_Texture: {fileID: 2800000, guid: a6d77e74ab8090e43bb64e17b18469ca, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -43,16 +46,23 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CentralMask: 0.18
+    - _CentralMaskInvert: 0
+    - _HasNormal: 1
+    - _HeightDistor: 0.4
+    - _HeightMask: 0.04
+    - _HeightMaskDetailed: 0.18
+    - _HeightMaskTop: 0.032
+    - _IsHasNormal: 1
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Scale1: 83.8
-    - _Scale2: 0.32
-    - _XRMotionVectorsPass: 0
-    m_Colors:
-    - _Offset: {r: 0.9, g: 0.29, b: 0, a: 0}
+    - _SideWaveAmpl: 0.8
+    - _Smoothness: 0.5
+    - _WavingSpeed: 0.5
+    m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!114 &1523871408843492620
+--- !u!114 &6784389256907593685
 MonoBehaviour:
   m_ObjectHideFlags: 11
   m_CorrespondingSourceObject: {fileID: 0}
@@ -63,5 +73,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
   version: 10

@@ -7,23 +7,28 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: ImgLight
-  m_Shader: {fileID: -6465566751694194690, guid: 017dcf637046a3c4b89f46f1657c8adf, type: 3}
+  m_Name: BloodbloomWavingCore
+  m_Shader: {fileID: -6465566751694194690, guid: a25211684b083054f8f09a8606bb500c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
-  m_LightmapFlags: 4
+  m_LightmapFlags: 2
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
-  disabledShaderPasses: []
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _MainTex:
+    - _Albedo:
+        m_Texture: {fileID: 2800000, guid: c048f11714278914a843a59deef31bb8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Normal:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -41,12 +46,24 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Power: 2.6
-    m_Colors:
-    - White: {r: 1, g: 1, b: 1, a: 1}
+    - _CentralMask: 0.37
+    - _CentralMaskInvert: 1
+    - _HasNormal: 1
+    - _HeightDistor: 3.07
+    - _HeightMask: 0.19
+    - _HeightMaskDetailed: 0
+    - _HeightMaskTop: 0
+    - _IsHasNormal: 0
+    - _LIghtingTexture: 1
+    - _QueueControl: 0
+    - _QueueOffset: 0
+    - _SideWaveAmpl: 0.22
+    - _Smoothness: 0
+    - _WavingSpeed: 3.45
+    m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!114 &5173762360261553546
+--- !u!114 &6784389256907593685
 MonoBehaviour:
   m_ObjectHideFlags: 11
   m_CorrespondingSourceObject: {fileID: 0}
