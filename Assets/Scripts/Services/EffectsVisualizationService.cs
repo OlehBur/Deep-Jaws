@@ -10,11 +10,6 @@ using System.Threading;
 
 public interface IEffectsVisualizationService {
     void ActivateDamageVisualization();
-    //Task DamageVignette();
-    //Task ActivateFreezeTimeVisualization(EffectManager effectManager);
-    //Task ActivateBlindnessVisualization(EffectManager effectManager);
-    //Task ActivateStunVisualization(EffectManager effectManager);
-    //Task ActivatePoisonVisualization(EffectManager effectManager);
     void EffectsVisualizationsUpdate(FishEffectType type, EffectManager effectManager, bool isAdded);
     void ResetAllEffectsVisualization();
 }
@@ -29,7 +24,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
     private DepthOfField _depthOfField = null;
 
     private CancellationTokenSource _damageCts;
-    private /*Coroutine*/Task _damageTask;
+    private Task _damageTask;
     private Task _stunTask;
     private Task _poisonTask;
     private Task _freezeTimeTask;
@@ -97,8 +92,6 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
         _damageTask = DamageVignette(_damageCts.Token);
     }
 
-    /*IEnumerator*/
-    /*public*/
     async Task DamageVignette(CancellationToken token) {
         try {
             float deltaSmooth = 0;
@@ -113,7 +106,6 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
                 _vignette.color.value = Color.Lerp(VIGNETTE_DAMAGE_COLOR, VIGNETTE_DEFAULT_COLOR, normDelta);
                 _vignette.intensity.value = Mathf.Lerp(VIGNETTE_INTENS_DAMAGE, VIGNETTE_INTENS_DEFAULT, normDelta);
 
-                //yield return null;
                 await Task.Yield();
             }
         }
@@ -130,8 +122,6 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
         }
     }
 
-    /*IEnumerator*/
-    /*public*/
     async Task ActivateFreezeTimeVisualization(EffectManager effectManager) {
         try {
             bool isFreeze = true;
@@ -142,7 +132,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             while (isFreeze) {
                 isFreeze = effectManager.ActiveEffects.ContainsKey(FishEffectType.FreezeTime)
                     && effectManager.ActiveEffects[FishEffectType.FreezeTime].Enabled;
-                await Task.Yield();             //yield return null;
+                await Task.Yield();
             }
 
             while (deltaSmooth < EFFECTS_FADE_DURATION) {
@@ -151,7 +141,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
 
                 _chromaticAberration.intensity.value = Mathf.Lerp(CHROMATICABERRATION_MAX_INTENSITY, CHROMATICABERRATION_DEFAULT_INTENSITY, normDelta);
 
-                await Task.Yield();             //yield return null;
+                await Task.Yield();
             }
         }
         finally {
@@ -159,7 +149,6 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
         }
     }
 
-    /*public*/
     async Task ActivateBlindnessVisualization(EffectManager effectManager) {
         try {
             bool isBlindness = true;
@@ -213,7 +202,6 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
         }
     }
 
-    /*public*/
     async Task ActivateStunVisualization(EffectManager effectManager) {
         try {
             bool isStun = true;
@@ -276,7 +264,6 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
         }
     }
 
-    /*public*/
     async Task ActivatePoisonVisualization(EffectManager effectManager) {
         try {
             bool isPoison = true;
@@ -317,8 +304,10 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             }
         }
         finally {
-            _lensDistortion.intensity.value = LENS_DISORTION_DEFAULT_INTENS;
-            _lensDistortion.scale.value = LENS_DISORTION_DEFAULT_SCALE;
+            if (!effectManager.ActiveEffects.TryGetValue(FishEffectType.Stun, out Effect effect) || !effect.Enabled) {
+                _lensDistortion.intensity.value = LENS_DISORTION_DEFAULT_INTENS;
+                _lensDistortion.scale.value = LENS_DISORTION_DEFAULT_SCALE;
+            }
         }
     }
 

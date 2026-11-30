@@ -157,7 +157,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
             ProgressSaver.LoadWorldData() : new WorldData();
 
         worldPlayerData.playerPosition = PlayerCurrentFish.Rb.position;
-        worldPlayerData.playerRotation = PlayerCurrentFish.VisualRotation;
+        worldPlayerData.playerRotation = PlayerCurrentFish.VisualTransform.rotation;
         worldPlayerData.playerHealth = PlayerCurrentFish.Health;
         worldPlayerData.playerLevel = PlayerCurrentFish.Level;
         worldPlayerData.playerProgress = PlayerCurrentFish.Progress;
@@ -184,19 +184,19 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         OnPoolInitialSpawnCompleted?.Invoke();
     }
 
-    FishStatsController SpawnPlayerFish(Vector3 coords, Quaternion rotation, bool isLoadFromSave, int playerLvl = (int)GameStaticInfo.PLAYER_INIT_LVL, float playerProgress = 0f, bool isDie = false) {
+    FishStatsController SpawnPlayerFish(Vector3 coords, Quaternion rotation, bool isLoadFromSave, int targetPlayerLvl = (int)GameStaticInfo.PLAYER_INIT_LVL, float playerProgress = 0f, bool isDie = false) {
         //playerLvl = (int)FishLevel.Mackerel;
         //playerProgress = .94f;
         //Debug.LogWarning("Activeted Cheat spawn lvl: " + playerLvl);
 
-        int playerIndex = playerLvl - 1;
-        GameObject playerPrefab = _playerPool[playerIndex];
+        int newPlayerIndex = targetPlayerLvl - 1;
+        GameObject playerPrefab = _playerPool[newPlayerIndex];
         coords.y = GameStaticInfo.FISH_SPAWN_HEINGT;
         playerPrefab.transform.position = coords;
         playerPrefab.transform.rotation = rotation;
         playerPrefab.transform.SetParent(_fishPoolParent, true);
 
-        FishStatsController playerFishBuffer = _playerPoolComp[playerIndex];
+        FishStatsController playerFishBuffer = _playerPoolComp[newPlayerIndex];
         playerFishBuffer.CopyData(playerFishBuffer.DefaultInfo.MaxHealth, playerProgress);
         playerFishBuffer.ActivateCinematic(false);
 
@@ -209,7 +209,6 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         if (isDie) {//apply shield effect after every player death
 
             playerEffectManager.SetEffectInQueue(FishEffectType.Shield, GameStaticInfo.PLAYER_INIT_SHIELD_DURATION);
-
 #if UNITY_ANDROID && !UNITY_EDITOR
             GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_here_we_go_again);
 #endif
@@ -230,7 +229,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         int playerLevel = (int)PlayerCurrentFish.Level;
 
         if (!isRevive) {
-            if (isDie) {//player and die
+            if (isDie) {//player are die
                 --playerLevel;
                 playerLevel = Math.Max((int)GameStaticInfo.PLAYER_INIT_LVL, playerLevel);
                 _playerPos = _playerInitSpawnPos;
@@ -240,6 +239,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
                 ++playerLevel;
 
             _playerProg = 0f;
+            PlayerCurrentFish.gameObject.SetActive(false);
         }
 
         PlayerCurrentFish = SpawnPlayerFish(_playerPos, _playerRot, false, playerLevel, _playerProg, isDie);

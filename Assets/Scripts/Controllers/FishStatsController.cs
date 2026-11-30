@@ -14,20 +14,19 @@ public enum FishSpeedModifierType {
 public class FishStatsController : MonoBehaviour {
     [SerializeField] FishInfo fishInfo;
     [SerializeField] Transform visualSizeTransform; //for grow animation
+    [field: SerializeField] public Transform RotationTransform { get; private set; }
     [SerializeField] Rigidbody rb;
 
     [Inject] private readonly ISanctuariesManager _sanctuariesManager;
 
+    public FishWorldData CurrentNode { get; set; }
     public FishInfo DefaultInfo => fishInfo;
-    public Vector3 VisualTransformScale => visualSizeTransform.localScale;
-    public Quaternion VisualRotation => visualSizeTransform.rotation;
+    public Transform VisualTransform => visualSizeTransform;
     public Rigidbody Rb => rb;
-    public FishLevel Level => /*level*/fishInfo.Level;
+    public FishLevel Level => fishInfo.Level;
     public int Health { get { return _health; } protected set { _health = value; } }
-    //public int MaxHealth { get; private set; }
-    public float Speed { get { return /*speed*/fishInfo.Speed * _speedMultiplier * _speedMultiplierSecond * _speedMultiplierThird * _speedMultiplierFourth; }/* protected set { speed = value; }*/ }
-    //public int ResponseRadius => responseRadius;
-    public float RotationSpeed => /*speed*/fishInfo.Speed * ROTATION_SPEED_MULTIPLIER;
+    public float Speed => fishInfo.Speed * _speedMultiplier * _speedMultiplierSecond * _speedMultiplierThird * _speedMultiplierFourth;
+    public float RotationSpeed => fishInfo.Speed * ROTATION_SPEED_MULTIPLIER;
     /// <summary>
     /// Random value in enemies during sparing
     /// </summary>
@@ -154,10 +153,10 @@ public class FishStatsController : MonoBehaviour {
             1f : enemyProgressMultiplier; // in easy mode - slow progress for enemies
         progressDivider *= enemyProgressMultiplier;
 
-        //if (IsPlayer) {
-        //    progressDivider = 4f;
-        //    Debug.LogWarning("Activated fast progress!!!");
-        //}
+        if (IsPlayer) {
+            progressDivider = 2f;
+            Debug.LogWarning("Activated fast progress!!!");
+        }
 
         Progress += 1f / progressDivider;
         if (!IsPlayer && Progress > 1f) //player can grow over 1f progress

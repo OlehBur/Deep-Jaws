@@ -90,12 +90,10 @@ public class СuttlefishController : MonoBehaviour {
     }
 
     private void OnTriggerEnter(Collider other) {
-        if (!other.isTrigger)
             TriggerInkBehaviour(other);
     }
 
     private void OnTriggerStay(Collider other) {
-        if (!other.isTrigger)
             TriggerInkBehaviour(other);
     }
 

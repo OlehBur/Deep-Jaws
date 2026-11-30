@@ -70,16 +70,22 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
         _cuttlefishPoolComp = new FishStatsController[GameStaticInfo.CUTTLEFISH_SPAWN_COUNT];
         _dartfishPool = new GameObject[GameStaticInfo.DARTFISH_SPAWN_COUNT];
         _dartfishPoolComp = new FishStatsController[GameStaticInfo.DARTFISH_SPAWN_COUNT];
+
+        PrewarmPermamentPool(_fishPrefabs.Pufferfish, _pufferfishPool, _pufferfishPoolComp);
+        PrewarmPermamentPool(_fishPrefabs.Cuttlefish, _cuttlefishPool, _cuttlefishPoolComp);
+        PrewarmPermamentPool(_fishPrefabs.Dartfish, _dartfishPool, _dartfishPoolComp);
     }
 
     public void InitialSpawnPrefabs() {
-        //pufferfish
-        InitialSpawnPermamentFish(_fishPrefabs.Pufferfish, _pufferfishPointsParent, _pufferfishPool, _pufferfishPoolComp, GameStaticInfo.PUFFERFISH_SPAWN_COUNT);
-        //spawn cuttlefish
-        InitialSpawnPermamentFish(_fishPrefabs.Cuttlefish, _cuttlefishPointsParent, _cuttlefishPool, _cuttlefishPoolComp, GameStaticInfo.CUTTLEFISH_SPAWN_COUNT);
-        //dartfish
-        Transform spawnPoints = GetRandSpawnPointsByFishLevel(_playerPoolProvider.PlayerCurrentFish.Level);
-        InitialSpawnPermamentFish(_fishPrefabs.Dartfish, spawnPoints, _dartfishPool, _dartfishPoolComp, GameStaticInfo.DARTFISH_SPAWN_COUNT);
+        ////pufferfish
+        //InitialSpawnPermamentFish(_fishPrefabs.Pufferfish, _pufferfishPointsParent, _pufferfishPool, _pufferfishPoolComp, GameStaticInfo.PUFFERFISH_SPAWN_COUNT);
+        ////spawn cuttlefish
+        //InitialSpawnPermamentFish(_fishPrefabs.Cuttlefish, _cuttlefishPointsParent, _cuttlefishPool, _cuttlefishPoolComp, GameStaticInfo.CUTTLEFISH_SPAWN_COUNT);
+        ////dartfish
+        //Transform spawnPoints = GetRandSpawnPointsByFishLevel(_playerPoolProvider.PlayerCurrentFish.Level);
+        //InitialSpawnPermamentFish(_fishPrefabs.Dartfish, spawnPoints, _dartfishPool, _dartfishPoolComp, GameStaticInfo.DARTFISH_SPAWN_COUNT);
+        IsInitialSpawnCompleted = true;
+        Debug.LogWarning("Hard comment");
     }
 
     public void SetSpawnPoints(Transform weakFishSpawnPointsParent, Transform strongFishSpawnPointsParent, Transform sharkSpawnPointsParent,
@@ -90,6 +96,81 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
         _sharkSpawnPointsParent = sharkSpawnPointsParent;
         _pufferfishPointsParent = pufferfishPointsParent;
         _cuttlefishPointsParent = cuttlefishPointsParent;
+    }
+
+    public FishStatsController RentFish(FishLevel level, Vector3 pos, float progress) {
+        (GameObject[] pool, FishStatsController[] compPool) = level switch {
+            FishLevel.Pufferfish => (_pufferfishPool, _pufferfishPoolComp),
+            FishLevel.Cuttlefish => (_cuttlefishPool, _cuttlefishPoolComp),
+            FishLevel.Dartfish => (_dartfishPool, _dartfishPoolComp),
+            _ => (null, null)
+        };
+
+        if (pool == null)
+            return null;
+
+        for (int i = 0; i < pool.Length; i++) {
+            if (!pool[i].activeInHierarchy && !compPool[i].IsAlreadySelected) {
+                compPool[i].IsAlreadySelected = true;
+                pool[i].transform.position = pos;
+
+                FishController ctrl = pool[i].GetComponent<FishController>();
+                compPool[i].IsPlayer = false;
+                compPool[i].CopyData(compPool[i].DefaultInfo.MaxHealth, progress);
+                ctrl.ReInit();
+
+                PrefabNamingTaging(pool[i], level, GameStaticInfo.NAME_PERMAMENT, GameStaticInfo.TAG_ENTITY);
+                pool[i].SetActive(true);
+                return compPool[i];
+            }
+        }
+        return null;
+    }
+
+    public void ReturnFishToPool(FishStatsController fish) {
+        fish.gameObject.SetActive(false);
+        fish.IsAlreadySelected = false;
+    }
+
+    public Vector3 GetRandSpawnPosition(FishLevel level) {
+        Transform spPoints = level switch {
+            FishLevel.Pufferfish => _pufferfishPointsParent,
+            FishLevel.Cuttlefish => _cuttlefishPointsParent,
+            FishLevel.Dartfish => GetRandSpawnPointsByFishLevel(_playerPoolProvider.PlayerCurrentFish.Level),
+            _ => _pufferfishPointsParent
+        };
+
+        int index = UnityEngine.Random.Range(0, spPoints.childCount);
+        return spPoints.GetChild(index).position;
+    }
+
+
+    private void PrewarmPermamentPool(GameObject prefab, GameObject[] pool, FishStatsController[] compPool) {
+        for (int i = 0; i < pool.Length; i++) {
+            GameObject inst = _resolver.Instantiate(prefab, _fishPoolParent);
+            FishStatsController stats = inst.GetComponent<FishStatsController>();
+            stats.OnFishDie += FishDieAct;
+
+            if (inst.TryGetComponent(out FishAnim anim))
+                anim.Init();
+
+            pool[i] = inst;
+            compPool[i] = stats;
+            inst.SetActive(false);
+        }
+    }
+
+    //enemy poolservice fishDieACt sim 
+    private void FishDieAct(GameObject prefab, FishLevel level) {
+        if (TryGetFish(prefab, out FishStatsController fish)) {
+            OnFishDie?.Invoke(fish); //bubbles\skeleton partiucles
+            if (fish.CurrentNode != null) {
+                fish.CurrentNode.IsAlive = false;
+                fish.CurrentNode.RespawnTimer = 5f;
+                fish.CurrentNode.ActiveFish = null;
+            }
+            ReturnFishToPool(fish);
+        }
     }
 
     /// <summary>
@@ -132,12 +213,8 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
             if (Vector3.Distance(_playerPoolProvider.PlayerCurrentFish.transform.position, spPoints.GetChild(spawnPointIndex).position) > GameStaticInfo.PLAYER_MAX_DISTANCE_VIEW) {
                 GameObject prefabInst = pool[currentInd] = _resolver.Instantiate(prefab, spPoints.GetChild(spawnPointIndex).position /*+ RandomXZOffset()*/, Quaternion.identity, _fishPoolParent);
                 FishController enemyPermControl = prefabInst.GetComponent<FishController>();
-                FishStatsController fishPermament = enemyPermControl.Fish;
+                FishStatsController fishPermament = prefabInst.GetComponent<FishStatsController>();
 
-                //if (prefabInst.TryGetComponent(out PufferfishController pufferController))
-                //    pufferController.Init(audioManager);
-                //else if (prefabInst.TryGetComponent(out СuttlefishController cuttleController))
-                //    cuttleController.Init(audioManager, fishAdditionalComponentManager);
                 PrefabNamingTaging(prefabInst, fishPermament.Level, GameStaticInfo.NAME_PERMAMENT, GameStaticInfo.TAG_ENTITY);
                 enemyPermControl.ReInit();
                 fishPermament.SetRandomProgress();
@@ -148,7 +225,7 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
                 ++currentInd;
             }
             //try new rand spawn point
-            spawnPointIndex = (int)(UnityEngine.Random.value * pointsMaxInd);//(spawnPointIndex + 1 == spPoints.Length) ? 0 : ++spawnPointIndex;
+            spawnPointIndex = (int)(UnityEngine.Random.value * pointsMaxInd);
         }
 
         IsInitialSpawnCompleted = true;

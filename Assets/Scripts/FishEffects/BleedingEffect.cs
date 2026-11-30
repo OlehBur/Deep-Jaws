@@ -7,17 +7,20 @@ using UnityEngine;
 public class BleedingEffect : Effect {
     private const float DAMAGE_INTERVAL = 3f;
     private const int DAMAGE_AMOUNT = 1;
+
     private float _currentTime = 0f;
-    private GameObject bleedingParticle;
     private readonly IVFXPoolService _vfxPoolService;
+
+    private GameObject _bleedingParticle;
+
 
     public BleedingEffect(IVFXPoolService vfxPoolService) {
         _vfxPoolService = vfxPoolService;
     }
 
     protected override void OnApply() {
-        bleedingParticle = _vfxPoolService.ActivateObjectFromPool(FishVFX.Bleeding,
-            targetFish.transform,
+        _bleedingParticle = _vfxPoolService.ActivateObjectFromPool(FishVFX.Bleeding,
+            targetFish.VisualTransform,
             Vector3.zero, Vector3.one, Quaternion.identity);
         targetFish.TakeDamage(DAMAGE_AMOUNT);
 
@@ -27,7 +30,7 @@ public class BleedingEffect : Effect {
     }
 
     protected override void OnExpire() {
-        bleedingParticle.SetActive(false);
+        _bleedingParticle.SetActive(false);
     }
 
     public override void UpdateTimer() {

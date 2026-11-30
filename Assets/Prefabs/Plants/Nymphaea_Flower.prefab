@@ -127,77 +127,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1001 &2575257457202626051
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 4659197164190804994}
-    m_Modifications:
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.03100586
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 50.856
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.002002741
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4249491078268717306, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_Name
-      value: FreezeTime
-      objectReference: {fileID: 0}
-    - target: {fileID: 4249491078268717306, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
---- !u!1 &1820613811738703609 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4249491078268717306, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-  m_PrefabInstance: {fileID: 2575257457202626051}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2525731127018493827 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 49561686355044736, guid: af081d42ee0600042879bbd8ed6a5d9e, type: 3}
-  m_PrefabInstance: {fileID: 2575257457202626051}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3264004525337951777
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -214,10 +143,6 @@ PrefabInstance:
       propertyPath: floawerAnimator
       value: 
       objectReference: {fileID: 5272351027078701877}
-    - target: {fileID: 2777452514086867737, guid: 9afbc94b2b006064bb4e4f24ef9427c7, type: 3}
-      propertyPath: freezeTimeParticles
-      value: 
-      objectReference: {fileID: 1820613811738703609}
     - target: {fileID: 4983416778601251742, guid: 9afbc94b2b006064bb4e4f24ef9427c7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.03100586
@@ -404,9 +329,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0efaf1a8cb3d2814cb5167883aae7138, type: 3}
       insertIndex: 1
       addedObject: {fileID: 7522337365884861887}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0efaf1a8cb3d2814cb5167883aae7138, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2525731127018493827}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0efaf1a8cb3d2814cb5167883aae7138, type: 3}
       insertIndex: -1
@@ -488,4 +410,3 @@ MonoBehaviour:
   animator: {fileID: 5272351027078701877}
   pearlTrigger: {fileID: 7686869240507654314}
   innerLight: {fileID: 968842042580860664}
-  freezeTimeParticles: {fileID: 1820613811738703609}

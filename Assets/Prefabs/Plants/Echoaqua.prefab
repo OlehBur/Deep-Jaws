@@ -298,7 +298,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4032381203606102039}
   - component: {fileID: 7096780128052508193}
-  m_Layer: 8
+  m_Layer: 12
   m_Name: MapReview Trigger
   m_TagString: MapReview
   m_Icon: {fileID: 0}
@@ -634,26 +634,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
-      propertyPath: echoquaClip
-      value: 
-      objectReference: {fileID: 8300000, guid: 5b47bfcb42cbab64a9230c5e880c0ff9, type: 3}
-    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
-      propertyPath: audioManager
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
-      propertyPath: heartbeatsManager
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
-      propertyPath: playerUIController
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
-      propertyPath: echoaquaAudioSource
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 030a79482e02df949942fdd01ea08ade, type: 3}
       propertyPath: m_LocalPosition.x
       value: 90.09
@@ -693,6 +673,26 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 030a79482e02df949942fdd01ea08ade, type: 3}
       propertyPath: m_Name
       value: Echoaqua
+      objectReference: {fileID: 0}
+    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
+      propertyPath: echoquaClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 5b47bfcb42cbab64a9230c5e880c0ff9, type: 3}
+    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
+      propertyPath: audioManager
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
+      propertyPath: heartbeatsManager
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
+      propertyPath: playerUIController
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7156501776143336510, guid: 1f73414b3c8338b428230e2dba4f0c14, type: 3}
+      propertyPath: echoaquaAudioSource
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

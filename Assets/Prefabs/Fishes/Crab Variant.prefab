@@ -474,6 +474,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fishInfo: {fileID: 11400000, guid: e945b82f95b5e1f40bfe5e3e62bb84a1, type: 2}
   visualSizeTransform: {fileID: 4084185988788917315}
+  <RotationTransform>k__BackingField: {fileID: 7214837483399567855}
   rb: {fileID: 448909511287582052}
 --- !u!114 &2657620157071051659
 MonoBehaviour:
@@ -526,6 +527,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a8b6629888d70b4680d06e0daf78cdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoScalerToDef
+  defaultScale: {x: 1, y: 0, z: 1}
+  speed: 3
 --- !u!1 &8151398936291303775
 GameObject:
   m_ObjectHideFlags: 0

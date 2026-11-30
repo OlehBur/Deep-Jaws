@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5954353483366753705}
-  - component: {fileID: 6247116093323838466}
   - component: {fileID: 4554919173001341624}
+  - component: {fileID: 6247116093323838466}
   m_Layer: 11
   m_Name: "\u0421urrentTriggerObj"
   m_TagString: Untagged
@@ -34,21 +34,6 @@ Transform:
   - {fileID: 7370703354674635465}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6247116093323838466
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5427331478153936936}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  <EffectType>k__BackingField: 1
-  <Duration>k__BackingField: 5
-  <Collider>k__BackingField: {fileID: 4554919173001341624}
 --- !u!65 &4554919173001341624
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -70,6 +55,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 70.15, y: 28.45, z: 18.6}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6247116093323838466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5427331478153936936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <EffectType>k__BackingField: 1
+  <Duration>k__BackingField: 5
+  <Collider>k__BackingField: {fileID: 4554919173001341624}
 --- !u!1001 &548298869506730050
 PrefabInstance:
   m_ObjectHideFlags: 0

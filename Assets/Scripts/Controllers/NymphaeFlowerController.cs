@@ -6,17 +6,17 @@ public class NymphaeFlowerController : EffectPlantBase {
     [SerializeField] Animator animator;
     [SerializeField] EffectArea pearlTrigger;
     [SerializeField] Light innerLight;
-    [SerializeField] GameObject freezeTimeParticles;
 
     private const string FLOWER_ANIM_NAME = "Nymphae_Flower";
     private const string FLOWER_REVERSE_ANIM_NAME = "Nymphae_Flower_reverse";
-    private const float MAX_RESPAWN_TIME = 18.0f; //3 minutes
+    private const float MAX_RESPAWN_TIME = 180f; //3 minutes
 
-    [Inject] private readonly IAudioPlayService _audioManager;
+    [Inject] private readonly IAudioPlayService _audioManager; 
+    [Inject] private readonly IVFXPoolService _vfxPoolService;
 
 
     void Start() {
-        Debug.LogWarning("Changed flower time");
+        //Debug.LogWarning("Changed flower time");
         StartInvoke(MAX_RESPAWN_TIME);
         pearlTrigger.OnSuccessfullyTriggered += SuccessTriggerHandler;
     }
@@ -27,6 +27,7 @@ public class NymphaeFlowerController : EffectPlantBase {
 
             fishAnim.ActivateBiteAnimation(isNeedParticles: false);
             _audioManager.PlayVFX(VFX_clip.FreezeTime);
+            _vfxPoolService.ActivateObjectFromPool(FishVFX.AggressivenessExplode, null, pearlTrigger.transform.position, Vector3.one, Quaternion.identity);
             TriggerDeactivateEvent();
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -48,8 +49,6 @@ public class NymphaeFlowerController : EffectPlantBase {
     protected override void DeactivateTriggerInternal() {
         //Debug.LogWarning("DeacTivate pearl " + gameObject.name);
         ActivateLockTriggerStage(false);
-
-        freezeTimeParticles.SetActive(true);
         animator.Play(FLOWER_REVERSE_ANIM_NAME);
     }
 

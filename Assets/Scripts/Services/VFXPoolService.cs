@@ -14,7 +14,9 @@ public enum FishVFX {
     SkeletonParticle,
     InkParticles,
     BubblesLvlUp,
-    Bleeding
+    Bleeding,
+    Aggressiveness,
+    AggressivenessExplode
 }
 
 public interface IVFXPoolService {
@@ -45,6 +47,8 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
     private GameObject[] _healParticlePool;
     private GameObject[] _inkParticlesPool;
     private GameObject[] _bleedingParticlesPool;
+    private GameObject[] _aggressivenessParticlesPool;
+    private GameObject[] _aggressivenessExplodeParticlesPool;
     private GameObject _lvlUpParticles;//only for player
 
 
@@ -63,6 +67,8 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
         InitPool(ref _sprintLinePool, _additionalComponentsInfo.SpintLinePrefab, GameStaticInfo.SPRINT_PARTICLES_POOL_MAX_CNT);//for player only and in case respwn
         InitPool(ref _healParticlePool, _additionalComponentsInfo.HealParticlePrefab, GameStaticInfo.HEAL_PARTICLES_POOL_MAX_CNT);//for player only
         InitPool(ref _bleedingParticlesPool, _additionalComponentsInfo.BleedingParticlesPrefab, GameStaticInfo.BLEEDING_PARTICLES_POOL_MAX_CNT);
+        InitPool(ref _aggressivenessParticlesPool, _additionalComponentsInfo.AggressivenessParticlesPrefab, GameStaticInfo.AGGRESSIVENESS_PARTICLES_POOL_MAX_CNT);
+        InitPool(ref _aggressivenessExplodeParticlesPool, _additionalComponentsInfo.AggressivenessExplodeParticlesPrefab, GameStaticInfo.AGGRESSIVENESS_PARTICLES_POOL_MAX_CNT);
         _lvlUpParticles = _resolver.Instantiate(_additionalComponentsInfo.LvlUpBubblesParticlPrefab, _fishAddCompPoolParent);
 
         _isPoolsInitialized = true;
@@ -122,6 +128,12 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
             break;
             case FishVFX.Bleeding:
             GetInactiveObjectFromPool(_bleedingParticlesPool, out objToActivate);
+            break;
+            case FishVFX.Aggressiveness:
+            GetInactiveObjectFromPool(_aggressivenessParticlesPool, out objToActivate);
+            break;
+            case FishVFX.AggressivenessExplode:
+            GetInactiveObjectFromPool(_aggressivenessExplodeParticlesPool, out objToActivate);
             break;
             case FishVFX.BubblesLvlUp:
             objToActivate = _lvlUpParticles;

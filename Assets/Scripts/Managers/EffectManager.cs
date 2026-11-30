@@ -274,7 +274,7 @@ public class EffectManager : MonoBehaviour {
             FishEffectType.Poison => CreatePoisonEffect(),
             FishEffectType.Blindness => new BlindnessEffect(),
             FishEffectType.Bleeding => new BleedingEffect(_vfxPoolService),
-            FishEffectType.Aggressiveness => new AggressivenessEffect(this),
+            FishEffectType.Aggressiveness => new AggressivenessEffect(this, _vfxPoolService),
             _ => null
         };
     }

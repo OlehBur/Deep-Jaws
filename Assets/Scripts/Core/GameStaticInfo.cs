@@ -89,7 +89,7 @@ public static class GameStaticInfo {
     public const int SECONDS_IN_HOUR = 3600;
     public const int SECONDS_IN_MINUTE = 60;
     public const float PERCENT_MULTIPLIER = 100f;
-    
+
     public const string GAME_SCENE_NAME = "Game";
     public const string MAINMENU_SCENE_NAME = "MainMenu";
     public const string LOADING_SCENE_NAME = "LoadScene";
@@ -140,21 +140,25 @@ public static class GameStaticInfo {
     public const float HORIZONTAL_SPAWN_MAX_OFFSET = 6f;
     public const float FISH_SPAWN_HEINGT = 1.78f;
     public const int PUFFERFISH_SPAWN_COUNT = 20;
-    public const int CUTTLEFISH_SPAWN_COUNT = 30;
+    public const int CUTTLEFISH_SPAWN_COUNT = 35;
     public const int DARTFISH_SPAWN_COUNT = 50;
-    public const int ENEMY_POOL_SIZE = 90;
-    public const int PLAYER_POOL_SIZE = (int)MAX_FISH_LEVEL;
+    public const int ENEMY_POOL_SIZE = 20;
+    public const int WORLD_ENEMY_NODES_COUNT = 90;
+    public const int PLAYER_POOL_SIZE = (int)MAX_FISH_LEVEL;//1....8 -> 8 witout crab
+    public const int ENEMY_LEVELS_POOL_SIZE = (int)MAX_FISH_LEVEL + 1;//0....8 -> 9 
 
     public const float PLAYER_INIT_SHIELD_DURATION = 13f; //initial shield duration after player respawn
-    public const int SHIELDS_POOL_CNT = 30; // POOL_SIZE/4
-    public const int WHIRLE_POOL_CNT = 18;
-    public const int BITE_PARTICLES_POOL_CNT = 25;
-    public const int SKELETON_PARTICLE_POOL_CNT = 12;
-    public const int DEAD_BUBBLES_POOL_CNT = 12;
+
+    public const int SHIELDS_POOL_CNT = 3; // POOL_SIZE/4
+    public const int WHIRLE_POOL_CNT = 5;
+    public const int BITE_PARTICLES_POOL_CNT = 10;
+    public const int SKELETON_PARTICLE_POOL_CNT = 5;
+    public const int DEAD_BUBBLES_POOL_CNT = 5;
     public const int INK_PARTICLES_POOL_CNT = 5;//CUTTLEFISH_SPAWN_COUNT / 6
     public const int HEAL_PARTICLES_POOL_MAX_CNT = 3;
     public const int SPRINT_PARTICLES_POOL_MAX_CNT = 2;
-    public const int BLEEDING_PARTICLES_POOL_MAX_CNT = 4;
+    public const int BLEEDING_PARTICLES_POOL_MAX_CNT = 5;
+    public const int AGGRESSIVENESS_PARTICLES_POOL_MAX_CNT = 2;
 
     //fish
     public const FishLevel PLAYER_INIT_LVL = FishLevel.SeaBass; // initial level of the player fish
@@ -209,7 +213,7 @@ public static class GameStaticInfo {
     public const RigidbodyConstraints CINEMATIC_FISH_RIGIDBODY_CONSTRAINTS = RigidbodyConstraints.None;
 
     public const float PLAYER_MAX_DISTANCE_VIEW = 25f; //to avoid spawn too close to player OR unseen animations etc. 
-    public const float PLAYER_MAX_DISTANCE_ACTIVITY = 100f; //only fishes in that radius - active
+    public const float PLAYER_MAX_DISTANCE_ACTIVITY = 80f; //only fishes in that radius - active
     public const float STUN_SONAR_MAX_SCALE = 35f; //radius of stun effect
     public const float STUN_SONAR_SPEED = 16f;
 
@@ -304,6 +308,18 @@ public static class GameStaticInfo {
         } /*/ 100*/;
 
     public const int BIOME_RESEARCH_BOOST_TIME = 15 * 60;//15 MIN
+
+    /// <summary>
+    /// return true if distance to player within fish's activity range
+    /// </summary>
+    /// <param name="position"></param>
+    /// <param name="playerPosition"></param>
+    /// <returns></returns>
+    public static bool IsActiveDistanceToPlayer(Vector3 position, Vector3 playerPosition)
+        => Vector3.Distance(position, playerPosition) > PLAYER_MAX_DISTANCE_ACTIVITY;
+
+    public static bool IsVisibleDistanceToPlayer(Vector3 position, Vector3 playerPosition)
+        => Vector3.Distance(position, playerPosition) <= PLAYER_MAX_DISTANCE_VIEW;
 
     public static Vector2 WorldToNormalizeScreenPos(Vector3 pos, Camera targetCamera = null) {
         Camera cam = targetCamera != null ? targetCamera : Camera.main;

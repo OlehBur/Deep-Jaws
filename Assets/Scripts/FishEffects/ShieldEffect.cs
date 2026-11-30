@@ -39,7 +39,7 @@ public class ShieldEffect : Effect {
             ShieldWrap = _fishAddComp.ActivateShieldFromPool(_shieldParent, _shieldLocalPos);
 
         if (ShieldWrap != null) {
-            UpdateShieldSize(targetFish.VisualTransformScale);
+            UpdateShieldSize(targetFish.VisualTransform.localScale);
             targetFish.OnFishUpdateSize += UpdateShieldSize;
         }
 

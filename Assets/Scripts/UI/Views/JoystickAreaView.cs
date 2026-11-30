@@ -107,6 +107,10 @@ public static class JoyAxis {
             OnAxisChanged?.Invoke(value);
         }
     }
+    public static float LinearValue =>
+        Mathf.Max(
+            Mathf.Abs(axis.x),
+            Mathf.Abs(axis.y));
     /// <summary>
     /// reset dragging etc events
     /// </summary>

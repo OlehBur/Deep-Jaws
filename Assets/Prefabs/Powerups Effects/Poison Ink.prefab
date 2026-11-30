@@ -4959,6 +4959,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a8b6629888d70b4680d06e0daf78cdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultScale: {x: 1, y: 0, z: 1}
+  speed: 3
 --- !u!114 &2805411211602172362
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4971,5 +4973,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4dbdadf62b2dbb4f89c580837a4ac0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  effectType: 5
-  duration: 1
+  <EffectType>k__BackingField: 5
+  <Duration>k__BackingField: 9
+  <Collider>k__BackingField: {fileID: 6728210910242707788}

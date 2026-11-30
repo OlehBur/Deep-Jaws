@@ -6,7 +6,6 @@ using VContainer;
 [RequireComponent(typeof(FishStatsController))]
 public class FishController : MonoBehaviour, IFish {
     [SerializeField] FishAnim fishAnim;
-    [SerializeField] Transform rotationTransform;
     [SerializeField] CapsuleCollider bodyCollider;
     [SerializeField] FishStatsController fish;
 
@@ -42,7 +41,9 @@ public class FishController : MonoBehaviour, IFish {
     [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
 
 
-
+    /// <summary>
+    /// method instead OnEnable (OnEnable doesn`t have time to work at service class level)
+    /// </summary>
     public void ReInit() {
         CurrentTarget = null; // Reset current target when enabled
 
@@ -68,7 +69,6 @@ public class FishController : MonoBehaviour, IFish {
         SleepPhysics();
     }
 
-    /*public*/
     private void OnUpdateCollider(Vector3 localScale) {
         if (/*previewCollider &&*/ bodyCollider != null) {
             if (fish.Level == FishLevel.Crab) {//X height capsule
@@ -121,37 +121,12 @@ public class FishController : MonoBehaviour, IFish {
     }
 
     void FixedUpdate() {
-        if (fish.IsPlayer)
+        if (fish.IsPlayer)//always active
             PlayerMovement();
-        else if (IsFishNeedUpdate())
+        else //if (IsFishNeedUpdate())//check is active
             EnemyMovementBehaviour();
-        else
-            SleepPhysics();// in case if during moving enemy enemy became inactive(stop)
-
-    }
-
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    bool IsFishNeedUpdate() {
-        if (_playerProvider.PlayerCurrentFish != null && _rb != null && _playerProvider.PlayerCurrentFish.Rb != null) {
-            float distanceToPlayer = Vector3.Distance(_playerProvider.PlayerCurrentFish.Rb.position, _rb.position);
-            if (distanceToPlayer > GameStaticInfo.PLAYER_MAX_DISTANCE_ACTIVITY) {
-                if (fish.IsActive)
-                    fish.IsActive = false;
-                if (fish.IsVisible)
-                    fish.IsVisible = false;
-
-                return false; // do not update if too far from player
-            }
-            else {
-                if (!fish.IsActive)
-                    fish.IsActive = true;
-
-                if (distanceToPlayer <= GameStaticInfo.PLAYER_MAX_DISTANCE_VIEW && !fish.IsVisible)
-                    fish.IsVisible = true;
-            }
-        }
-        return true;
+        //else
+        //    SleepPhysics();// in case if during moving enemy enemy became inactive(stop)
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -185,7 +160,9 @@ public class FishController : MonoBehaviour, IFish {
         if (!_isMoved) //parasyte movement detection
             SleepPhysics();
 
-        _direction = new Vector3(_moveInput.x, 0, _moveInput.y).normalized;
+        _direction = new Vector3(_moveInput.x, 0, _moveInput.y).normalized; //world fixed
+        //_direction = fish.RotationTransform.TransformDirection(new Vector3(_moveInput.x, 0, _moveInput.y)).normalized;//local fixed
+
         ApplyPhysicsMovement(fish.Speed);
     }
 
@@ -205,17 +182,20 @@ public class FishController : MonoBehaviour, IFish {
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void ReactionToOtherFish() {
-        int count = Physics.OverlapSphereNonAlloc(_rb.position, fish./*ResponseRadius*/DefaultInfo.ResponseRadius, overlapResults, GameStaticInfo.GetEntityLayerMask());
+        int count = Physics.OverlapSphereNonAlloc(_rb.position, 
+            fish.DefaultInfo.ResponseRadius, overlapResults,
+            GameStaticInfo.GetEntityLayerMask());
+
         FishStatsController closestFish = null;
-        float dist = fish.DefaultInfo.ResponseRadius;
+        float distSqr = fish.DefaultInfo.ResponseRadius * fish.DefaultInfo.ResponseRadius;
         for (int i = 0; i < count; i++) {
             if (overlapResults[i].attachedRigidbody == null || overlapResults[i].attachedRigidbody.gameObject == gameObject)
                 continue;
 
             GameObject collideObj = overlapResults[i].attachedRigidbody.gameObject;
-            float newDist = Vector3.Distance(_rb.position, collideObj.transform.position);
-            if (dist > newDist) {//get closest fish
-                dist = newDist;
+            float newDist = (_rb.position - collideObj.transform.position).sqrMagnitude;// Vector3.Distance(_rb.position, collideObj.transform.position);
+            if (distSqr > newDist) {//get closest fish
+                distSqr = newDist;
                 //Debug.Log($"{name} see {col.name} on dist {dist}");
                 _spawnOrchestrator.TryGetFish(collideObj, out closestFish);//for attack or escape
             }
@@ -347,21 +327,21 @@ public class FishController : MonoBehaviour, IFish {
 
             if (_direction.sqrMagnitude > DIRECTION_ROTATE_MAGNITUDE_TRIGGER) {
                 targetLook = Quaternion.LookRotation(_direction, Vector3.up);
-                rotationTransform.rotation = Quaternion.RotateTowards(rotationTransform.rotation, targetLook, fish.RotationSpeed * delta);
-                //rotationTransform.Rotate(Vector3.one);
+                fish.RotationTransform.rotation = Quaternion.RotateTowards(fish.RotationTransform.rotation, targetLook, fish.RotationSpeed * delta);
+                //fish.RotationTransform.Rotate(Vector3.one);
             }
             else //standing still
-                targetLook = rotationTransform.rotation;
+                targetLook = fish.RotationTransform.rotation;
 
-            if (fishAnim != null && fishAnim.IsInited)
-                fishAnim.RotateAnimation(rotationTransform.forward, _direction, delta);
+            if (fishAnim != null && fishAnim.IsInited && fish.IsVisible)
+                fishAnim.RotateAnimation(fish.RotationTransform.forward, _direction, delta);
         }
     }
 
     //[SerializeField] bool activatePhysRotation = true;
     protected void ApplyPhysicsMovement(float speed, float speedMultiplier = 1f) {
         // movement
-        Vector3 targetPos = _direction * speed * speedMultiplier * GetMovingScalerByRotation(rotationTransform.rotation, _direction);
+        Vector3 targetPos = _direction * speed * speedMultiplier * GetMovingScalerByRotation(fish.RotationTransform.rotation, _direction);
 
         if (targetPos != Vector3.zero && !_rb.isKinematic) {
             targetPos.y = _rb.linearVelocity.y;
@@ -379,10 +359,10 @@ public class FishController : MonoBehaviour, IFish {
         //Debug.LogWarning("dir recalc disable");
         _state = EnemyState.Walking;
         //currentEscapeTime = 0f;
-        Vector3 currentForward = rotationTransform.rotation * Vector3.forward;
+        Vector3 currentForward = fish.RotationTransform.rotation * Vector3.forward;
 
         if (fishAnim != null && fishAnim.IsInited)
-            fishAnim.RotateAnimation(rotationTransform.forward, currentForward, DJTime.FixedDeltaTime);//zero rotation
+            fishAnim.RotateAnimation(fish.RotationTransform.forward, currentForward, DJTime.FixedDeltaTime);//zero rotation
     }
 
     public void FishProximity(FishStatsController otherFish) {
@@ -401,8 +381,8 @@ public class FishController : MonoBehaviour, IFish {
         GameObject victimObj = collider.attachedRigidbody.gameObject;
         //if other fish
         if (transform != victimObj//not self collision
-             && _spawnOrchestrator.TryGetFish(victimObj, out FishStatsController other)     //if collision with another fish
-        && (fish.IsPlayer || other == CurrentTarget) //collision obj is our victim
+            && _spawnOrchestrator.TryGetFish(victimObj, out FishStatsController other)     //if collision with another fish
+            && (fish.IsPlayer || other == CurrentTarget) //collision obj is our victim
             && fish.IsLegitimateTarget(other)//victim is weaker
             ) {
 

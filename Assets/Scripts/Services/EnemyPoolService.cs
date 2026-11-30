@@ -44,8 +44,6 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     [Inject]
     public EnemyPoolService(IPlayerFishPoolService playerPoolProvider, FishPrefabsInfo fishPrefabs, IObjectResolver resolver) : base(fishPrefabs, resolver) {
         _playerPoolProvider = playerPoolProvider;
-
-        _playerPoolProvider.OnPlayerRespawn += PlayerRespawnHandler;
     }
 
     public FishStatsController GetAt(int index) {
@@ -62,32 +60,34 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    void PlayerRespawnHandler(FishStatsController playerFish, bool isDie) {
-        if (isDie)
-            RespawnAllEnemies();
+    public static IEnumerable<(FishLevel level, int index)> EnumerateEnemies() {
+        for (FishLevel level = FishLevel.Crab; level <= GameStaticInfo.MAX_FISH_LEVEL; level++) {
+            for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
+                yield return (level, i);
+            }
+        }
     }
 
     public void Init(Transform fishPoolParent) {
         _fishPoolParent = fishPoolParent;
         _savedWorldData = ProgressSaver.LoadWorldData();
-        _enemyPool = new GameObject[(int)GameStaticInfo.MAX_FISH_LEVEL, GameStaticInfo.ENEMY_POOL_SIZE];
-        _enemyPoolComp = new FishStatsController[(int)GameStaticInfo.MAX_FISH_LEVEL, GameStaticInfo.ENEMY_POOL_SIZE];
+        _enemyPool = new GameObject[GameStaticInfo.ENEMY_LEVELS_POOL_SIZE, GameStaticInfo.ENEMY_POOL_SIZE];
+        _enemyPoolComp = new FishStatsController[GameStaticInfo.ENEMY_LEVELS_POOL_SIZE, GameStaticInfo.ENEMY_POOL_SIZE];
         GameObject prefab;
         FishStatsController enemyFish;
 
-        for (FishLevel level = FishLevel.Crab; level < GameStaticInfo.MAX_FISH_LEVEL; level++)
-            for (int j = 0; j < GameStaticInfo.ENEMY_POOL_SIZE; j++) {
-                prefab = _resolver.Instantiate(_fishPrefabs.GetFishPrefabByType(level), _fishPoolParent);
-                _enemyPool.Set(level, j, prefab);
-                enemyFish = prefab.GetComponent<FishStatsController>();
-                _enemyPoolComp.Set(level, j, enemyFish);
-                enemyFish.OnFishDie += FishDieAct;
+        foreach (var (level, index) in EnumerateEnemies()) {
+            prefab = _resolver.Instantiate(_fishPrefabs.GetFishPrefabByType(level), _fishPoolParent);
+            _enemyPool.Set(level, index, prefab);
+            enemyFish = prefab.GetComponent<FishStatsController>();
+            _enemyPoolComp.Set(level, index, enemyFish);
+            enemyFish.OnFishDie += FishDieAct;
 
-                if (prefab.TryGetComponent(out FishAnim fishAnim))
-                    fishAnim.Init();
+            if (prefab.TryGetComponent(out FishAnim fishAnim))
+                fishAnim.Init();
 
-                prefab.SetActive(false);
-            }
+            prefab.SetActive(false);
+        }
         //Debug.LogWarning("mega pool enable and spawn disable");
 
         _levels = _enemyPoolComp.GetLength(0);
@@ -101,31 +101,55 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
 
     public void InitialSpawnPrefabs() {
-        FishLevel currnentRandLvl;
-
-        for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
-            currnentRandLvl = GetRandSpawnLevel();
-            SpawnEnemyFish(currnentRandLvl, i, _savedWorldData == null);
-        }
+        //FishLevel currnentRandLvl;
+        //for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
+        //    currnentRandLvl = GetRandSpawnLevel();
+        //    SpawnEnemyFish(currnentRandLvl, i, _savedWorldData == null);
+        //}
 
         IsInitialSpawnCompleted = true;
         OnPoolInitialSpawnCompleted?.Invoke();
     }
 
-    public void RespawnAllEnemies(/*FishLevel playerFishLVL*/) {
-        FishLevel playerFishLVL = _playerPoolProvider.PlayerCurrentFish.Level;
+    public FishStatsController RentFish(FishLevel level, Vector3 pos, float progress) {
+        GameObject enemyPrefab = GetFishFromPool(level, out int index);
+        if (enemyPrefab == null)
+            return null; //in case more fish inside visible raius
 
-        //Debug.LogWarning("Disabled Reinit Entities map");
-        for (FishLevel level = FishLevel.Crab; level < GameStaticInfo.MAX_FISH_LEVEL; level++)
-            for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
-                FishStatsController enemyBuff = _enemyPoolComp.Get(level, i);
+        enemyPrefab.transform.position = pos;
 
-                if (enemyBuff.IsVisible && enemyBuff.Level > playerFishLVL) {
-                    enemyBuff.Die();
-                    //Debug.LogWarning("Respawn entity: " + visible_poolFishComponents[i]);
-                }
-            }
+        FishController enemyControl = enemyPrefab.GetComponent<FishController>();
+        FishStatsController enemyFish = _enemyPoolComp.Get(level, index);
+        enemyFish.IsPlayer = false;
+        enemyFish.CopyData(enemyFish.DefaultInfo.MaxHealth, progress);
+        //enemyFish.SetRandomProgress();
+        Debug.LogWarning("turn random progress back");
+        enemyControl.ReInit();
+
+        PrefabNamingTaging(enemyPrefab, enemyFish.Level, GameStaticInfo.NAME_ENEMY, GameStaticInfo.TAG_ENTITY);
+        enemyPrefab.SetActive(true);
+
+        return enemyFish;
     }
+
+    public void ReturnFishToPool(FishStatsController fish) {
+        fish.gameObject.SetActive(false);
+        fish.IsAlreadySelected = false;//witout OnFishDie call
+    }
+
+    //public void RespawnAllEnemies() {
+    //    FishLevel playerFishLVL = _playerPoolProvider.PlayerCurrentFish.Level;
+
+    //    //Debug.LogWarning("Disabled Reinit Entities map");
+    //    foreach (var (level, i) in EnumerateEnemies()) {
+    //        FishStatsController enemyBuff = _enemyPoolComp.Get(level, i);
+
+    //        if (!enemyBuff.IsVisible && enemyBuff.Level > playerFishLVL + 1) {
+    //            enemyBuff.Die();
+    //            //Debug.LogWarning("Respawn entity: " + visible_poolFishComponents[i]);
+    //        }
+    //    }
+    //}
 
 
     void SpawnEnemyFish(FishLevel lvl, int index, bool isRandomPos = false) {
@@ -152,7 +176,7 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         return true;
     }
 
-    private Vector3 GetRandSpawnPosition(FishLevel lvl, bool isRandomPos = false) {//mwx lvl - 9
+    public Vector3 GetRandSpawnPosition(FishLevel lvl, bool isRandomPos = false) {//mwx lvl - 9
                                                                                    //const float MAX_DISTANCE_FROM_PLAYER = 200f; //to avoid spawn too far to player
         const float SPAWN_POINTS_WEIGHT = 0.33f; //to get index in range [0; 2] for spawn points
         const float WEIGHT_FIXER = 0.01f; //to control some fish spawn points distribution
@@ -193,6 +217,7 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         index = -1;
 
         for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
+            //Debug.Log(level);
             GameObject obj = _enemyPool.Get(level, i);
 
             if (!obj.activeInHierarchy && !_enemyPoolComp.Get(level, i).IsAlreadySelected) {
@@ -209,22 +234,34 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     public bool TryGetFish(GameObject fishObject, out FishStatsController fish) {
         fish = null;
 
-        for (FishLevel level = FishLevel.Crab; level < GameStaticInfo.MAX_FISH_LEVEL; level++)
-            for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++)
-                if (_enemyPool.Get(level, i) == fishObject) {
-                    fish = _enemyPoolComp.Get(level, i);
-                    return true;
-                }
+        foreach (var (level, i) in EnumerateEnemies())
+            if (_enemyPool.Get(level, i) == fishObject) {
+                fish = _enemyPoolComp.Get(level, i);
+                return true;
+            }
 
         return false;
     }
 
     void FishDieAct(GameObject gameObject, FishLevel level) {
         int prefabIndex = GetObjIndexFromPool(level, gameObject);
-        FishStatsController enemyFish = _enemyPoolComp.Get(level, prefabIndex);
 
-        if (prefabIndex >= 0 && enemyFish.IsVisible)
-            RespawnEnemy(enemyFish, prefabIndex);
+        if (prefabIndex >= 0) {
+            FishStatsController enemyFish = _enemyPoolComp.Get(level, prefabIndex);
+
+            //if (enemyFish.IsVisible)
+            //    RespawnEnemy(enemyFish, prefabIndex);
+            OnFishDie?.Invoke(enemyFish);
+
+            if (enemyFish.CurrentNode != null) {
+                enemyFish.CurrentNode.IsAlive = false;
+                enemyFish.CurrentNode.RespawnTimer = 3f;
+                enemyFish.CurrentNode.ActiveFish = null;
+            }
+            ReturnFishToPool(enemyFish);
+        }
+        //else
+        //    Debug.LogWarning($"{gameObject.name} out of array pool", gameObject);
     }
 
     int GetObjIndexFromPool(FishLevel level, GameObject obj) {
@@ -244,7 +281,7 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         SpawnEnemyFish(currnentRandLvl, index, false);
     }
 
-    private FishLevel GetRandSpawnLevel() {
+    public FishLevel GetRandSpawnLevel() {
         FishLevel playerLvl = _playerPoolProvider.PlayerCurrentFish.Level;
 
         const int ALLOWED_LVLS_CNT = 3;
@@ -288,12 +325,12 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
 
     public void OnDestroy() {
-        _playerPoolProvider.OnPlayerRespawn -= PlayerRespawnHandler;
-        for (FishLevel level = FishLevel.Crab; level < GameStaticInfo.MAX_FISH_LEVEL; level++)
-            for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
-                FishStatsController enemyFish = _enemyPoolComp.Get(level, i);
-                if (enemyFish != null)
-                    enemyFish.OnFishDie -= FishDieAct;
-            }
+        //_playerPoolProvider.OnPlayerRespawn -= PlayerRespawnHandler;
+        foreach (var (level, i) in EnumerateEnemies()) {
+            FishStatsController enemyFish = _enemyPoolComp.Get(level, i);
+
+            if (enemyFish != null)
+                enemyFish.OnFishDie -= FishDieAct;
+        }
     }
 }

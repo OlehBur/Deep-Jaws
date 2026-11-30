@@ -11,6 +11,7 @@ public class CameraFollower : MonoBehaviour {
     [SerializeField] private Transform dynamicCamera;
     [Header("Obstacle Avoidance Settings")]
     [SerializeField] private LayerMask obstacleMask = ~0;
+
     [SerializeField] private float cameraRadius = 0.4f;
     [SerializeField] private float minDistanceToPlayer = 1.5f;
     [SerializeField] private float playerPivotHeight = 1.0f;
@@ -19,7 +20,11 @@ public class CameraFollower : MonoBehaviour {
     public bool IsMapViewActive { get; set; } = false;
 
     private const float DEFAULT_HEIGHT_OFFSET = 6.5f;
-    private const float DEFAULT_FORWARD_OFFSET = 3.5f;
+    /*[SerializeField]*/
+    private const float DEFAULT_FORWARD_OFFSET = 1f;
+    private const float CAM_FWD_DYNAMIC_SHIFT = 5f;
+    private const float POSITION_DELTA = .01f;
+    //private const float ROTATION_DELTA = .04f;
     private const float MAX_PROGRESS_RESPONS = 2f;
     private const float MIN_PROGRESS_VALUE = 0.1f;
     private const float INITIAL_FOLLOW_SMOOTH_TIME = 2f;
@@ -35,7 +40,6 @@ public class CameraFollower : MonoBehaviour {
 
     private Transform _target;
     private FishStatsController _playerFish;
-    private Vector3 _initialPosition = new Vector3(0, 38.64f, -20.52f);
     private Vector3 _currentVelocity;
     private float _currentSmoothTime = INITIAL_FOLLOW_SMOOTH_TIME;
 
@@ -48,15 +52,13 @@ public class CameraFollower : MonoBehaviour {
         }
 
         Instance = this;
-        //DontDestroyOnLoad(gameObject);
     }
 
-    void /*Init*/Start(/*SpawnManager spawnManager*/) {
-        //this.spawnManager = spawnManager;
+    void Start() {
         _playerPoolService.OnPlayerRespawn += ResetPlayerTarget;
 
         if (_playerPoolService.PlayerCurrentFish != null) {
-            _target = _playerPoolService.PlayerCurrentFish.transform;
+            _target = _playerPoolService.PlayerCurrentFish.RotationTransform;
             _playerFish = _playerPoolService.PlayerCurrentFish;
         }
 
@@ -68,7 +70,7 @@ public class CameraFollower : MonoBehaviour {
         if (player == null)
             return;
 
-        _target = player.transform;
+        _target = player.RotationTransform;
         _playerFish = player;
 
         _currentSmoothTime = INITIAL_FOLLOW_SMOOTH_TIME;
@@ -89,58 +91,64 @@ public class CameraFollower : MonoBehaviour {
             float calculatedHeight = DEFAULT_HEIGHT_OFFSET + lvlCoefficient * progressCoefficient;
             float calculatedForward = DEFAULT_FORWARD_OFFSET + lvlCoefficient * progressCoefficient;
 
+            float camFwdShift = JoyAxis.LinearValue * CAM_FWD_DYNAMIC_SHIFT;            //fwd safe shift during movement
+            Vector3 shiftedTargetPos = _target.position + _target.forward * camFwdShift;
+
             if (IsMapViewActive) {
                 calculatedHeight += MAP_VIEW_HEIGHT_OFFSET;
                 calculatedForward += MAP_VIEW_FORWARD_OFFSET;
             }
 
-            desiredPosition = new Vector3(
-                _target.position.x,
-                _target.position.y + calculatedHeight,
-                _target.position.z - calculatedForward
+            desiredPosition = new Vector3(//fixed cam
+                shiftedTargetPos.x,
+                shiftedTargetPos.y + calculatedHeight,
+                shiftedTargetPos.z - calculatedForward
             );
-        }
-        else {
-            desiredPosition = _initialPosition;
-        }
 
-        //dynam avoidamc obstacles ( SphereCast)
-        Vector3 finalTargetPosition = desiredPosition;
+            //desiredPosition = _playerPoolService.PlayerCurrentFish.RotationTransform.TransformPoint(//3d cam
+            //    0f,
+            //    calculatedHeight,
+            //    -calculatedForward);
 
-        if (_target != null && !IsMapViewActive) {
-            // point on player (begin ray)
-            Vector3 pivotPoint = _target.position + Vector3.up * playerPivotHeight;
-            Vector3 rayDirection = desiredPosition - pivotPoint;
-            float maxDistance = rayDirection.magnitude;
 
-            if (maxDistance > 0.001f) {
-                rayDirection.Normalize();
+            ///dynam avoidamc obstacles ( SphereCast)
+            Vector3 finalTargetPosition = desiredPosition;
 
-                // sphere in cam dir
-                if (Physics.SphereCast(pivotPoint, cameraRadius, rayDirection, out RaycastHit hit, maxDistance, obstacleMask, QueryTriggerInteraction.Ignore)) {
-                    //only obst offset
-                    float safeDistance = Mathf.Max(hit.distance - cameraRadius, minDistanceToPlayer);
-                    finalTargetPosition = pivotPoint + rayDirection * safeDistance;
+            if (!IsMapViewActive) {
+                // point on player (begin ray)
+                Vector3 pivotPoint = shiftedTargetPos + Vector3.up * playerPivotHeight;
+                Vector3 rayDirection = desiredPosition - pivotPoint;
+                float maxDistance = rayDirection.magnitude;
+
+                if (maxDistance > 0.001f) {
+                    rayDirection.Normalize();
+
+                    // sphere in cam dir
+                    if (Physics.SphereCast(pivotPoint, cameraRadius, rayDirection, out RaycastHit hit, maxDistance, obstacleMask, QueryTriggerInteraction.Ignore)) {
+                        //only obst offset
+                        float safeDistance = Mathf.Max(hit.distance - cameraRadius, minDistanceToPlayer);
+
+                        finalTargetPosition = pivotPoint + rayDirection * safeDistance;
+                    }
                 }
             }
+
+            // Smooth cam movement
+            if ((_currentSmoothTime - DEFAULT_FOLLOW_SMOOTH_TIME) > SMOOTH_EPSILON)
+                _currentSmoothTime = Mathf.Lerp(_currentSmoothTime, DEFAULT_FOLLOW_SMOOTH_TIME, Time.unscaledDeltaTime);
+            else
+                _currentSmoothTime = DEFAULT_FOLLOW_SMOOTH_TIME;
+
+            dynamicCamera.position = Vector3.SmoothDamp(
+                dynamicCamera.position,
+                finalTargetPosition,
+                ref _currentVelocity,
+                _currentSmoothTime,
+                Mathf.Infinity,
+                POSITION_DELTA);
         }
 
-        // Smooth cam movement
-        if ((_currentSmoothTime - DEFAULT_FOLLOW_SMOOTH_TIME) > SMOOTH_EPSILON) {
-            _currentSmoothTime = Mathf.Lerp(_currentSmoothTime, DEFAULT_FOLLOW_SMOOTH_TIME, Time.unscaledDeltaTime);
-        }
-        else {
-            _currentSmoothTime = DEFAULT_FOLLOW_SMOOTH_TIME;
-        }
-
-        dynamicCamera.position = Vector3.SmoothDamp(
-            dynamicCamera.position,
-            finalTargetPosition,
-            ref _currentVelocity,
-            _currentSmoothTime,
-            Mathf.Infinity,
-            Time.unscaledDeltaTime
-        );
+        //dynamicCamera.rotation = Quaternion.Slerp(dynamicCamera.rotation, _playerFish.RotationTransform.rotation, ROTATION_DELTA);//3d rot
 
         // Far Clip Plane
         if (cameraObj != null) {
@@ -150,7 +158,7 @@ public class CameraFollower : MonoBehaviour {
     }
 
     private void OnDisable() {
-        if (_playerPoolService != null) 
+        if (_playerPoolService != null)
             _playerPoolService.OnPlayerRespawn -= ResetPlayerTarget;
     }
 }

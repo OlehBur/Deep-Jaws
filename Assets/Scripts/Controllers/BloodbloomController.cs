@@ -40,6 +40,7 @@ public class BloodbloomController : EffectPlantBase {
 
     void SuccessTriggerHandler(EffectManager effectManager) {
         TriggerDeactivateEvent();
+        _vfxPoolService.ActivateObjectFromPool(FishVFX.AggressivenessExplode, null, aggressivenessTrigger.transform.position, Vector3.one, Quaternion.identity);
     }
 
     protected override void StartInvokeInternal() {
