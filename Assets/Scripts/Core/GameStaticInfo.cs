@@ -99,11 +99,12 @@ public static class GameStaticInfo {
     public const int FRAMERATE_30 = 30;
     public const int FRAMERATE_60 = 60;
     public const int FRAMERATE_120 = 120;
+    public const int DEFAULT_APP_FPS = FRAMERATE_30;
 
     public const float SETTINGS_AUDIO_DEFAULT_VOLUME = 1f;
     public const float SETTINGS_SHADOW_DIST_MULTIPLIER = 100f;
     public const float SETTINGS_DEFAULT_SHADOW_DIST = .5f;
-    public const float SETTINGS_DEFAYLT_GAME_RESOLUTION = .8f;
+    public const float SETTINGS_DEFAYLT_GAME_RESOLUTION = .75f;
     public const int SETTINGS_DEFAULT_GAME_RESOLUTION_INDEX = 2;
     public const float SETTINGS_SHADOW_FIX_MULTIPLIER = 10f;
     public const float SETTINGS_DEFAULT_SHADOW_FIX = .1f;
@@ -139,10 +140,10 @@ public static class GameStaticInfo {
     //pools
     public const float HORIZONTAL_SPAWN_MAX_OFFSET = 6f;
     public const float FISH_SPAWN_HEINGT = 1.78f;
-    public const int PUFFERFISH_SPAWN_COUNT = 20;
-    public const int CUTTLEFISH_SPAWN_COUNT = 35;
-    public const int DARTFISH_SPAWN_COUNT = 50;
-    public const int ENEMY_POOL_SIZE = 20;
+    public const int PUFFERFISH_SPAWN_COUNT = 30;
+    public const int CUTTLEFISH_SPAWN_COUNT = 45;
+    public const int DARTFISH_SPAWN_COUNT = 54;
+    public const int ENEMY_POOL_SIZE = 15;
     public const int WORLD_ENEMY_NODES_COUNT = 90;
     public const int PLAYER_POOL_SIZE = (int)MAX_FISH_LEVEL;//1....8 -> 8 witout crab
     public const int ENEMY_LEVELS_POOL_SIZE = (int)MAX_FISH_LEVEL + 1;//0....8 -> 9 

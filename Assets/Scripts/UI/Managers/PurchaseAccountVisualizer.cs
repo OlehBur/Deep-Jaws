@@ -31,7 +31,6 @@ public class PurchaseAccountVisualizer : MonoBehaviour {
         titleDemo.enabled = GameManager.IS_PC_DEMO;
 
 #else
-        /*if UNITY_ANDROID && !UNITY_EDITOR*/
         if (_gamePurchaseManager != null) {
             _gamePurchaseManager.OnUpdateAccountTittles -= InitMainMenuAccountTittles;
             _gamePurchaseManager.OnNonInternetConnection -= PurchaseManagerNoInternetHandler;
@@ -46,7 +45,7 @@ public class PurchaseAccountVisualizer : MonoBehaviour {
 
     }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
     private void OnDestroy() {
         if (_gamePurchaseManager != null) {
             _gamePurchaseManager.OnUpdateAccountTittles -= InitMainMenuAccountTittles;
@@ -54,7 +53,7 @@ public class PurchaseAccountVisualizer : MonoBehaviour {
         }
     }
 
-    void PurchaseManagerNoInternetHandler() => _alertWindowsManager.ActivateNoInternetConnectionWnd(true);
+    void PurchaseManagerNoInternetHandler() => _alertWindowsManager.ActivateNoInternetWnd(true);
 
 #if !UNITY_STANDALONE_WIN
     void LocalLoadTitlesAndSkins() {

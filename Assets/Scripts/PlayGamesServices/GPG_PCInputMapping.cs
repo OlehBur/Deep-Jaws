@@ -12,7 +12,7 @@ public enum GameGroupId { GAMEPLAY = 1 }
 
 public class GPG_PCInputMapping : MonoBehaviour {
     void Start() {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
         if (GameManager.IsRunOnPC) {
             //  get the input mapping client from Google Play
             PlayInputMappingClient inputMappingClient = PlayInput.GetInputMappingClient();

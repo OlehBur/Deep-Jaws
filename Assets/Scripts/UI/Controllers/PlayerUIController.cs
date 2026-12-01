@@ -51,20 +51,23 @@ public class PlayerUIController : MonoBehaviour {
 
     void Start() {
         _playerFishPoolService.OnPlayerRespawn += PlayerReConnect;
-        if (_playerFishPoolService.PlayerCurrentFish !=null)
+        if (_playerFishPoolService.PlayerCurrentFish != null)
             PlayerReConnect(_playerFishPoolService.PlayerCurrentFish, false);
 
         PlayerScoreService.OnChanged += scoreBar.UpdateScoreInfo;
         SettingsWnd.OnHudHideChanged += UpdateHUDbars;
 
-        if (GameManager.IsRunOnPC) {
-            playebleAreaUI.SetActive(false);
+#if UNITY_STANDALONE_WIN
+        //if (GameManager.IsRunOnPC) {
+        playebleAreaUI.SetActive(false);
             sprintProgressPC.transform.parent.gameObject.SetActive(true);
-        }
-        else {
-            sprintProgressPC.transform.parent.gameObject.SetActive(false);
-            playebleAreaUI.SetActive(true);
-        }
+        //}
+        //else {
+#else
+        sprintProgressPC.transform.parent.gameObject.SetActive(false);
+        playebleAreaUI.SetActive(true);
+        //}
+#endif
     }
 
     void OnEnable() {
@@ -117,19 +120,16 @@ public class PlayerUIController : MonoBehaviour {
         _currentSprintCooldownTime = 0f; // reset the cooldown timer
     }
 
-    // Update is called once per frame
     void Update() {
-        //if (_playerEffectManager != null && _playerEffectManager.ActiveEffects.Count > 0)
-        //    foreach (KeyValuePair<FishEffectType, Effect> eff in _playerEffectManager.ActiveEffects)
-        //        if (eff.Value == null || !eff.Value.Enabled)
-        //            _effectsVisualizationService.EffectsVisualizationsUpdate(eff.Key, _playerEffectManager, false);
-
         SprintButtonBehaviour();
 
-        if (GameManager.IsRunOnPC)
-            WASD_MovingBehaviour();
+        //if (GameManager.IsRunOnPC)
+#if UNITY_STANDALONE_WIN
+        WASD_MovingBehaviour();
+#endif
     }
 
+#if UNITY_STANDALONE_WIN
     void WASD_MovingBehaviour() {
         if (Keyboard.current == null || GameManager.IsGamePaused)
             return;
@@ -137,6 +137,7 @@ public class PlayerUIController : MonoBehaviour {
         Vector2 moveInput = moveAction.action.ReadValue<Vector2>();
         JoyAxis.Axis = moveInput.normalized; // set the joystick axis to the normalized input vector
     }
+#endif
 
     void UpdateProgressBar(ProgressEventArgs args = null) {
         int lvlProgress = (int)(_playerFish.Progress * GameStaticInfo.PERCENT_MULTIPLIER);

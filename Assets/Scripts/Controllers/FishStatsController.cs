@@ -18,6 +18,7 @@ public class FishStatsController : MonoBehaviour {
     [SerializeField] Rigidbody rb;
 
     [Inject] private readonly ISanctuariesManager _sanctuariesManager;
+    [Inject] private readonly IGPGManager _gpgManager;
 
     public FishWorldData CurrentNode { get; set; }
     public FishInfo DefaultInfo => fishInfo;
@@ -149,20 +150,20 @@ public class FishStatsController : MonoBehaviour {
         float levelSpeedProgressing = (float)/*level*/fishInfo.Level * LEVEL_EAT_DEPEND_MULTIPLIER;
         float progressDivider = MIN_PROGRESS_GAIN_MULTIPLIER * levelSpeedProgressing + entityCeiling;//abs for unbeatable fishes
         float enemyProgressMultiplier = IsPlayer ? 1f : 3f;//progress tripl longer in enemies
-        enemyProgressMultiplier = GameModeWnd.CurrentMode != GameMode.Easy ?
+        enemyProgressMultiplier = IGameModeController.CurrentMode != GameMode.Easy ?
             1f : enemyProgressMultiplier; // in easy mode - slow progress for enemies
         progressDivider *= enemyProgressMultiplier;
 
-        if (IsPlayer) {
-            progressDivider = 2f;
-            Debug.LogWarning("Activated fast progress!!!");
-        }
+        //if (IsPlayer) {
+        //    progressDivider = 2f;
+        //    Debug.LogWarning("Activated fast progress!!!");
+        //}
 
         Progress += 1f / progressDivider;
         if (!IsPlayer && Progress > 1f) //player can grow over 1f progress
             Progress = 1f;
 
-        int playerDamageMultiplier = victim.IsPlayer && GameModeWnd.CurrentMode == GameMode.Easy ? 1 : 3; // player gets 1/3 damage
+        int playerDamageMultiplier = victim.IsPlayer && IGameModeController.CurrentMode == GameMode.Easy ? 1 : 3; // player gets 1/3 damage
         int damage = (int)/*level*/fishInfo.Level * playerDamageMultiplier;
         OnFishEat?.Invoke(damage);
         //Debug.Log($"{gameObject.name} ({Progress}) eats {victim.name} ({victim.Progress}).");
@@ -171,7 +172,7 @@ public class FishStatsController : MonoBehaviour {
         OnProgressChanged?.Invoke(new());
 
         isStillAlive = victim.TakeDamage(damage);
-        if (IsPlayer && GameModeWnd.CurrentMode != GameMode.Easy && !isStillAlive)//die 
+        if (IsPlayer && IGameModeController.CurrentMode != GameMode.Easy && !isStillAlive)//die 
             _sanctuariesManager.SaveSanctuaryNueutralizedData(victim.Level);
     }
 
@@ -235,9 +236,11 @@ public class FishStatsController : MonoBehaviour {
     public void UpdateGrowSize() {
         if (IsPlayer && Progress >= 1f && Level != GameStaticInfo.MAX_FISH_LEVEL) //player with max level will not grow
             OnFishLvlUp?.Invoke(gameObject, Level);
-#if UNITY_ANDROID && !UNITY_EDITOR
-        else if (IsPlayer && Level == GameStaticInfo.MAX_FISH_LEVEL && GameStaticInfo.Gamemode == GameMode.Hard && Progress >= KING_ABYSS_PROGRESS)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_king_of_the_abyss);
+#if UNITY_ANDROID 
+        else if (IsPlayer && Level == GameStaticInfo.MAX_FISH_LEVEL 
+            && IGameModeController.CurrentMode == GameMode.Hard && Progress >= KING_ABYSS_PROGRESS)
+
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_king_of_the_abyss);
 #endif
 
         visualSizeTransform.localScale = ScaleModifier * (1 + Mathf.Clamp01(Progress) * GROWTH_MULTIPLIER);
@@ -258,7 +261,7 @@ public class FishStatsController : MonoBehaviour {
     public bool IsLegitimateTarget(FishStatsController other, bool withChance = false) {
         bool smallerLvl = other.Level < Level;//other - weaker 
         bool sameLevelLegimate = other.Level == Level && other.Progress <= Progress; // same level and <= progress
-        bool allowSameLvlPlayerAtack = GameModeWnd.CurrentMode == GameMode.Hard;
+        bool allowSameLvlPlayerAtack = IGameModeController.CurrentMode == GameMode.Hard;
         bool isShark = Level >= GameStaticInfo.SHARK_INDEX_BARRIER;
 
         if (IsAggressive)//Aggressive fish may attack each other regardless of their level

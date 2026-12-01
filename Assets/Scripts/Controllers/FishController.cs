@@ -37,8 +37,8 @@ public class FishController : MonoBehaviour, IFish {
     //public SpawnManager SpawnManager { get; private set; }
     private float _contactTime = 0f; // time of contact with other fish
 
-    [Inject] private readonly IPlayerFishPoolService _playerProvider;
     [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
+    [Inject] private readonly IGPGManager _gpgManager;
 
 
     /// <summary>
@@ -451,13 +451,13 @@ public class FishController : MonoBehaviour, IFish {
 
 
     void CheckEatAchievements(FishLevel victimLvl) {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
         if (victimLvl == GameStaticInfo.PEACEFUL_FISH_LVL)//if eat crab
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_youre_my_friend_now);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_youre_my_friend_now);
         else if (victimLvl == fish.Level)//same lvl
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_cannibalism);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_cannibalism);
         else if (victimLvl == FishLevel.Mackerel && fish.Level == FishLevel.Moray)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_former_threat_current_snack);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_former_threat_current_snack);
 #endif
     }
 

@@ -55,6 +55,7 @@ public class GameLifetimeScope : LifetimeScopeBase {
         MultipleInject<BloodbloomController>(builder);
         MultipleInject<SonicPulseControl>(builder);
         MultipleInject<ZoneController>(builder);
+        MultipleInject<EffectArea>(builder);
     }
 
     public override void InitSingleScripts(IContainerBuilder builder) {

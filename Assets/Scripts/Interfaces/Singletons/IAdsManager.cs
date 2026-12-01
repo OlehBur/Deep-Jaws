@@ -1,4 +1,6 @@
-﻿public interface IAdsManager {
+﻿using System;
+
+public interface IAdsManager {
 #if UNITY_ANDROID
     event Action<bool> OnAdButtonsInteractable;
     event Action OnDoubleShellsRewarded;

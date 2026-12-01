@@ -10,17 +10,16 @@ public interface ILicenseValidator {
 
 public class LicenseValidator : MonoBehaviour, ILicenseValidator {
     [Inject] private readonly IAlertWindowsManager _alertWindowsManager;
-    //[Inject] private readonly IMainMenuNavigation _mainMenu;
 
     public event Action<bool> OnLicenseCheckCompleted;
+
+
 
     private void Start() {
         ValidateGame();
     }
 
     public void ValidateGame() {
-        //if (_mainMenu != null)
-        //    _mainMenu.ActivateMainMenuContainer(false);
         OnLicenseCheckCompleted?.Invoke(false);
         _alertWindowsManager.ActivateLicenseFailedWnd(false);
 
@@ -43,7 +42,6 @@ public class LicenseValidator : MonoBehaviour, ILicenseValidator {
     }
 
     private void PerformLicenseCheck() {
-        //string installer = Application.installerName;
         bool isFromPlayStore = false;// = (installer == "com.android.vending");
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_STANDALONE_WIN
         isFromPlayStore = true;
@@ -74,10 +72,7 @@ public class LicenseValidator : MonoBehaviour, ILicenseValidator {
             Debug.Log("License granted and saved!");
         }
 
-        //firstInitLicensePanel.SetActive(false);
         _alertWindowsManager.ActivateLicenseFailedWnd(false);
-        //if (_mainMenu != null)
-        //    _mainMenu.ActivateMainMenuContainer(true);
         OnLicenseCheckCompleted?.Invoke(true);
     }
 

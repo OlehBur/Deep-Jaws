@@ -31,6 +31,8 @@ public class GPGServicesWnd : WindowBase {
         }
 #if UNITY_ANDROID
         _gpgManager.OnSignInStatusChanged += ChangeSignInColor;
+        if (kingOfDeepsObj != null)
+            _gpgManager.OnLoadKingOfDeeps += KingOfDeepsUpdate;
 #endif
         InitServiceButtonsListeners();
 
@@ -43,16 +45,6 @@ public class GPGServicesWnd : WindowBase {
     }
 
 #if UNITY_ANDROID
-    private void OnEnable() {
-        if (kingOfDeepsObj != null)
-            _gpgManager.OnLoadKingOfDeeps += KingOfDeepsUpdate;
-    }
-
-    private void OnDisable() {
-        if (kingOfDeepsObj != null)
-            _gpgManager.OnLoadKingOfDeeps -= KingOfDeepsUpdate;
-    }
-
     private void OnDestroy() {
         if (_gpgManager != null)
             _gpgManager.OnSignInStatusChanged -= ChangeSignInColor;
@@ -84,29 +76,11 @@ public class GPGServicesWnd : WindowBase {
             return;
 
         kingOfDeepsObj.SetActive(true);
-        kingOfDeepsTxt.text = _localizationInfo.KingOfDeepsLocalized.GetLocalizedString() + " " + playerNick;
+        kingOfDeepsTxt.text = _localizationInfo.KingOfDeeps.GetLocalizedString() + " " + playerNick;
         kingOfDeepsAnimator.enabled = true;
     }
 #endif
 
-
-    public void OnServicesButton(int buttonIndex) {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (GPG_Manager.Instance != null)
-            switch (buttonIndex) {
-                case 0:
-                /*gpg_manager*/
-                GPG_Manager.Instance.OnShowLeaderboard();
-                break;
-                case 1:
-                GPG_Manager.Instance.OnShowAchievements();
-                break;
-                case 2:
-                GPG_Manager.Instance.OnSign();
-                break;
-            }
-#endif
-    }
     public void ChangeSignInColor(bool isSignIn) {
         if (signInIcon != null)
             signInIcon.color = (isSignIn) ?

@@ -21,7 +21,7 @@ public class GameModeWnd : WindowBase, IGameModeController {
     [Inject] private readonly ISceneLoader _sceneLoader;
     [Inject] private readonly UILocalizationInfo _localizationInfo;
 
-    public static GameMode CurrentMode { get; private set; } = GameMode.None;
+    //public static GameMode CurrentMode { get; private set; } = GameMode.None;
     public WindowBase Window => this;
 
     private bool _isGMneedAnimation = true;
@@ -93,19 +93,19 @@ public class GameModeWnd : WindowBase, IGameModeController {
         }
     }
 
-    public static void GamemodeInitSet(GameMode gamemode) => CurrentMode = gamemode;
+    //public static void GamemodeInitSet(GameMode gamemode) => CurrentMode = gamemode;
 
     public void OnGameModeSet(int gamemode) {
-        CurrentMode = (GameMode)gamemode;
+        IGameModeController.GamemodeInitSet((GameMode)gamemode);
 
-        _targetGMwndColor = CurrentMode switch {
+        _targetGMwndColor = IGameModeController.CurrentMode switch {
             GameMode.Easy => GameStaticInfo.EASY_GM_COLOR,
             GameMode.Medium => GameStaticInfo.MEDIUM_GM_COLOR,
             GameMode.Hard => GameStaticInfo.HARD_GM_COLOR,
             _ => Color.white
         };
 
-        _targetLightGMcolor = CurrentMode switch {
+        _targetLightGMcolor = IGameModeController.CurrentMode switch {
             GameMode.Easy => GameStaticInfo.LIGHT_DEFAULT_COLOR,
             GameMode.Medium => GameStaticInfo.LIGHT_MEDIUM_COLOR,
             GameMode.Hard => GameStaticInfo.LIGHT_HARD_COLOR,

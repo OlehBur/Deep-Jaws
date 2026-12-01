@@ -85,7 +85,6 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
         //Transform spawnPoints = GetRandSpawnPointsByFishLevel(_playerPoolProvider.PlayerCurrentFish.Level);
         //InitialSpawnPermamentFish(_fishPrefabs.Dartfish, spawnPoints, _dartfishPool, _dartfishPoolComp, GameStaticInfo.DARTFISH_SPAWN_COUNT);
         IsInitialSpawnCompleted = true;
-        Debug.LogWarning("Hard comment");
     }
 
     public void SetSpawnPoints(Transform weakFishSpawnPointsParent, Transform strongFishSpawnPointsParent, Transform sharkSpawnPointsParent,

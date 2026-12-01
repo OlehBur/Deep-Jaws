@@ -15,7 +15,7 @@ public class GroundbaitController : MonoBehaviour {
             return;
 
         if (gameObject.activeInHierarchy && _spawnOrchestrator != null
-            && _spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController fish)) {
+            && _spawnOrchestrator.IsCollideWithFish(other, out FishStatsController fish)) {
             fish.FeedGroundbait();
 
             gameObject.SetActive(false);

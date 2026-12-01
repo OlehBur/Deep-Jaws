@@ -1,4 +1,5 @@
-﻿
+﻿using VContainer;
+
 
 
 public interface IAudioSettingsLoader {
@@ -11,6 +12,7 @@ public struct AudioVolumes {
     public float SFXVolume;
 }
 
+[Preserve]//Prevents IL2CPP from cutting class and its constructors
 public class AudioSettingsLoader : IAudioSettingsLoader {
     public AudioVolumes Load() {
         AudioVolumes av;

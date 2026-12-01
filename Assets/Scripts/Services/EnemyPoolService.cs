@@ -296,18 +296,18 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
             SPAWN_WEIGHTS_EASY_START : SPAWN_WEIGHTS_EASY;//easy enemies for beginner players
                                                           //weight by gamemode
 
-        if (GameModeWnd.CurrentMode == GameMode.None) {
+        if (IGameModeController.CurrentMode == GameMode.None) {
             Debug.LogWarning("Activate fast game scene start!");
 
             if (ProgressSaver.IsWorldDataExist)
-                GameModeWnd.GamemodeInitSet(ProgressSaver.LoadWorldData().gameMode);
+                IGameModeController.GamemodeInitSet(ProgressSaver.LoadWorldData().gameMode);
 
-            if (GameModeWnd.CurrentMode == GameMode.None) {
-                GameModeWnd.GamemodeInitSet(GameMode.Easy);
+            if (IGameModeController.CurrentMode == GameMode.None) {
+                IGameModeController.GamemodeInitSet(GameMode.Easy);
                 Debug.LogWarning("Gamemode selection System doesnt work properly!");
             }
         }
-        spawnWeight = GameModeWnd.CurrentMode switch {
+        spawnWeight = IGameModeController.CurrentMode switch {
             GameMode.Easy => spawnWeight,
             GameMode.Medium => SPAWN_WEIGHTS_MEDIUM,
             GameMode.Hard => SPAWN_WEIGHTS_HARD,

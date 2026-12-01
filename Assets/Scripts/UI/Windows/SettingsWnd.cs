@@ -29,6 +29,9 @@ public class SettingsWnd : WindowBase, ISettingsController {
     public static event Action OnHudHideChanged;
 
     [Inject] private readonly IAudioPlayService _audioPlayService;
+    [Inject] private readonly IGPGManager _gpgManager;
+    private readonly List<int> _availableFpsValues = new List<int>();
+
     private int _previousLocaleIndex = 0;
 
     public enum Framerate {
@@ -38,6 +41,9 @@ public class SettingsWnd : WindowBase, ISettingsController {
         F120
     }
 
+
+
+    [UnityEngine.Scripting.Preserve]
     // Automatic application of settings when starting the game
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoApplySettingsOnStartup() {
@@ -51,15 +57,10 @@ public class SettingsWnd : WindowBase, ISettingsController {
         QualitySettings.vSyncCount = 0;
         int maxFps = Screen.currentResolution.refreshRateRatio.value > 0
             ? (int)Screen.currentResolution.refreshRateRatio.value
-            : 60;
+            : GameStaticInfo.DEFAULT_APP_FPS;
 
-        Application.targetFrameRate = savedSettings.framerate switch {
-            0 => maxFps,
-            1 => 30,
-            2 => 60,
-            3 => 120,
-            _ => 30
-        };
+        Application.targetFrameRate =  savedSettings.framerate == 0 ? 
+            maxFps : savedSettings.framerate;
 
         // upload the localization through a safe background runner
         GameObject runner = new GameObject("[LocalizationInitializer]");
@@ -102,9 +103,9 @@ public class SettingsWnd : WindowBase, ISettingsController {
 
         musicSlider.onValueChanged.AddListener(value => {
             _audioPlayService.MusicVolume = GameStaticInfo.SliderToDB(value, GameStaticInfo.MAX_MUSIC_DB);
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
             if (value == 0f)
-                GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_hey_give_it_back);
+                _gpgManager.OnTriggerAchievement(GPGSIds.achievement_hey_give_it_back);
 #endif
         });
 
@@ -135,19 +136,42 @@ public class SettingsWnd : WindowBase, ISettingsController {
 
         if (FramerateDropdown != null) {
             InitFramerateOptions();
+            InitFramerateOptions();
+            int dropdownIndex = _availableFpsValues.IndexOf(savedSettings.framerate);
+            if (dropdownIndex < 0)
+                dropdownIndex = 0; //max by def
+
             FramerateDropdown.onValueChanged.RemoveAllListeners();
             FramerateDropdown.SetValueWithoutNotify(savedSettings.framerate);
-            FramerateDropdown.value = savedSettings.framerate;
             FramerateDropdown.onValueChanged.AddListener(OnFramerateChanged);
         }
     }
 
     private void InitFramerateOptions() {
-        if (FramerateDropdown != null && FramerateDropdown.options.Count == 0) {
-            List<string> options = new List<string> { "Max", "30 Hz", "60 Hz", "120 Hz" };
-            FramerateDropdown.ClearOptions();
-            FramerateDropdown.AddOptions(options);
+        if (FramerateDropdown == null)
+            return;
+
+        int screenMaxFps = Screen.currentResolution.refreshRateRatio.value > 0
+            ? (int)Screen.currentResolution.refreshRateRatio.value
+            : GameStaticInfo.DEFAULT_APP_FPS;
+
+        _availableFpsValues.Clear();
+        List<string> options = new List<string>();
+
+        _availableFpsValues.Add(0);//max always 8
+        options.Add($"Max ({screenMaxFps} Hz)");
+
+        int[] presets = { 30, 60, 90, 120, 144 };
+        const int HZ_EPS = 2;
+        foreach (int fps in presets) {
+            if (fps <= screenMaxFps + HZ_EPS) {
+                _availableFpsValues.Add(fps);
+                options.Add($"{fps} Hz");
+            }
         }
+
+        FramerateDropdown.ClearOptions();
+        FramerateDropdown.AddOptions(options);
     }
 
     private void OnLanguageChanged(int index) {
@@ -162,32 +186,27 @@ public class SettingsWnd : WindowBase, ISettingsController {
         savedSettings.language = index;
         ProgressSaver.SaveData(savedSettings);
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (previousLocaleIndex != index)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_i_dont_understand);
+#if UNITY_ANDROID
+        if (_previousLocaleIndex != index)
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_i_dont_understand);
 #endif
         _previousLocaleIndex = index;
     }
 
-    private void OnFramerateChanged(int index) {
+    private void OnFramerateChanged(int dropdownIndex) {
+        int selectedFps = _availableFpsValues[dropdownIndex];
         SettingsData savedSettings = ProgressSaver.IsSettingsDataExist
-            ? ProgressSaver.LoadSettingsData()
-            : new SettingsData();
+         ? ProgressSaver.LoadSettingsData()
+         : new SettingsData();
 
-        savedSettings.framerate = index;
+        savedSettings.framerate = selectedFps;
         ProgressSaver.SaveData(savedSettings);
 
         int maxFps = Screen.currentResolution.refreshRateRatio.value > 0
-            ? (int)Screen.currentResolution.refreshRateRatio.value
+            ? Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value)
             : 60;
 
-        Application.targetFrameRate = index switch {
-            0 => maxFps,
-            1 => 30,
-            2 => 60,
-            3 => 120,
-            _ => 30
-        };
+        Application.targetFrameRate = selectedFps == 0 ? maxFps : selectedFps;
     }
 
     private void OnAutoHideUIToggle(bool toggle) {

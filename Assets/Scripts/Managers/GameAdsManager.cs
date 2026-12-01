@@ -46,7 +46,7 @@ public class GameAdsManager : MonoBehaviour, IAdsManager {
     private const string REWARD_AD_UNIT_ID = "shsn3zi2t35xoese";
     private const string INTERSTITIAL_AD_UNIT_ID = "6s73h4sri4pvs62u";
     private const string USER_ID_KEY = "userId";
-    private const float INTERSTETIAL_TIME_INTERVAL = 5 * 60;//m*s (m)
+    private const float INTERSTETIAL_TIME_INTERVAL = 6 * 60;//m*s (m)
     private const float INTERSETIAL_DELAY_RELOAD = 10f;
 
 
@@ -183,7 +183,7 @@ public class GameAdsManager : MonoBehaviour, IAdsManager {
         OnAdButtonsInteractable?.Invoke(false);
 
         if (GameManager.IsInternetNotAvailable) {
-            _alertWindows.ActivateNoInternetConnectionWnd(true);
+            _alertWindows.ActivateNoInternetWnd(true);
             ResetState();
             return;
         }

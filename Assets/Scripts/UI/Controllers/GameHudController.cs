@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
 
@@ -17,10 +18,19 @@ public class GameHudController : MonoBehaviour, IGameHudController {
     [Inject] private readonly IGameManager _gameManager;
     [Inject] private readonly IAdsManager _adsManager;
 
+    public event Action OnResultWndOpened;
+
+
 
     private void Start() {
         PauseButtonInit();
-        //_alertWindowsManager.OnSureExitGameTrigger += OnSureSaveExitGame;
+
+        gameResult.OnChangeStage += OnGameResultWndChange;
+    }
+
+    void OnGameResultWndChange(bool isActivate) {
+        if (isActivate)
+            OnResultWndOpened?.Invoke();
     }
 
     private void OnEnable() {
@@ -65,7 +75,7 @@ public class GameHudController : MonoBehaviour, IGameHudController {
 #if !UNITY_STANDALONE_WIN
         (bool prem, bool noadd) = ProgressSaver.IsPlayerHasAdImmunitet();
         if (!prem && !noadd) {//if doesnt have immunitet
-            if (/*gameAdsManager*/_adsManager.OnShowInterstitialAd()) //only if ad will be shown
+            if (_adsManager.OnShowInterstitialAd()) //only if ad will be shown
                 ActivatePauseWnd(true);
         }
 #endif
@@ -81,12 +91,11 @@ public class GameHudController : MonoBehaviour, IGameHudController {
 
     void ActivateRespawnWnd(FishStatsController f) {
 #if UNITY_ANDROID
-        if (GameStaticInfo.Gamemode == GameMode.Hard) {//witout ui
+        if (IGameModeController.CurrentMode == GameMode.Hard) {//witout ui
             ResetAndReloadGame_Hard();
-            //playerSpawnService.RespawnPlayer(true, false);
             return;
         }
-        //GameAdsManager.Instance.UpdateDailyRevivesTxt();
+
         respawnWnd.OnOpen();
 #else
         _playerSpawnService.RespawnPlayer(true, false);//just respawn without ui on pc
@@ -104,7 +113,7 @@ public class GameHudController : MonoBehaviour, IGameHudController {
 
     public void ResetAndReloadGame_Hard() {
         _gameManager.ResetWorldData();
-        GameModeWnd.GamemodeInitSet(GameMode.Hard);
+        IGameModeController.GamemodeInitSet(GameMode.Hard);
         gameResult.AddShellsWithoutWnd();
         _sceneLoader.OnLoad_GameScene();
     }

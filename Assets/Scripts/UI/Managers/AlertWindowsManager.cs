@@ -49,7 +49,7 @@ public class AlertWindowsManager : MonoBehaviour, IAlertWindowsManager {
 
         if (accountData.firstUpdOpen1_7 && newUpdWnd != null) {
             Debug.Log("Confirmed first open on New Update 1.7");
-            newUpdWnd.SetActive(true);
+            ActivateNewUpdWnd(true);
             accountData.firstUpdOpen1_7 = false;
             ProgressSaver.SaveData(accountData);
         }
@@ -97,6 +97,10 @@ public class AlertWindowsManager : MonoBehaviour, IAlertWindowsManager {
         ActivateAlertWndHandler(AlertWndType.Guidebook, isActive);
     public void ActivateDemoWnd(bool isActive) =>
         ActivateAlertWndHandler(AlertWndType.Demo, isActive);
+    public void ActivateNewUpdWnd(bool isActive) =>
+        ActivateAlertWndHandler(AlertWndType.NewUpdate, isActive);
+    public void ActivateNoInternetWnd(bool isActive) =>
+        ActivateAlertWndHandler(AlertWndType.NoInternetConnection, isActive);
 
     void ActivateAlertWndHandler(AlertWndType type, bool isActive) {
         GameObject currentWnd = type switch {
@@ -124,13 +128,6 @@ public class AlertWindowsManager : MonoBehaviour, IAlertWindowsManager {
         OnAlerWndOpened?.Invoke(IsOpenedAnyAlertWnd);
     }
 
-    public void ActivateNoInternetConnectionWnd(bool isActive) {
-#if UNITY_ANDROID
-        if (noInternetConnectionWnd != null)
-            noInternetConnectionWnd.SetActive(isActive);
-#endif
-    }
-
     public void FirstNoConnectionOpen() {
         AccountData accountData = ProgressSaver.IsAccountDataExist ?
             ProgressSaver.LoadAccountData() : new AccountData();
@@ -138,7 +135,7 @@ public class AlertWindowsManager : MonoBehaviour, IAlertWindowsManager {
         if (accountData.isConfirmedNoInternetDisadvantages)
             return;
 
-        ActivateNoInternetConnectionWnd(true);
+        ActivateNoInternetWnd(true);
         accountData.isConfirmedNoInternetDisadvantages = true;
         ProgressSaver.SaveData(accountData);
     }

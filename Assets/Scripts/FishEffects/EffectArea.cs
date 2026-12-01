@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using VContainer;
 
 public class EffectArea : MonoBehaviour {
     [field: SerializeField] public FishEffectType EffectType { get; private set; }
@@ -7,6 +8,8 @@ public class EffectArea : MonoBehaviour {
     [field: SerializeField] public Collider Collider { get; private set; }
 
     public event Action<EffectManager> OnSuccessfullyTriggered;
+    
+    [Inject] private readonly IGPGManager _gpgManager;
 
 
     private void OnTriggerEnter(Collider other) {
@@ -39,11 +42,11 @@ public class EffectArea : MonoBehaviour {
     }
 
     void CheckPlayerEffectAchievents(FishEffectType effect) {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
         if (effect == FishEffectType.Shield)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_just_how_big_must_that_gum_have_been);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_just_how_big_must_that_gum_have_been);
         else if (effect == FishEffectType.StunInitiator)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_dot_dot_dot_dash_dash_dash_dot_dot_dot);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_dot_dot_dot_dash_dash_dash_dot_dot_dot);
 #endif
     }
 }

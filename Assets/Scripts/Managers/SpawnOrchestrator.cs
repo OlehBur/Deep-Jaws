@@ -10,6 +10,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     [Inject] private readonly IPlayerFishPoolService _playerSpawnService;
     [Inject] private readonly IEnemyFishPoolService _enemyPoolService;
     [Inject] private readonly IPermamentFishPoolService _permamentFishPoolService;
+    [Inject] private readonly IGPGManager _gpgManager;
 
     [SerializeField] Transform fishPoolParent;
     [SerializeField] Transform weakFishSpawnPointsParent;
@@ -46,9 +47,9 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
         _permamentFishPoolService.OnFishDie += EnemyFishSpawnDeadParticles;
         _enemyPoolService.OnFishDie += EnemyFishSpawnDeadParticles;
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (GameStaticInfo.Gamemode == GameMode.Hard)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_the_hard_way);
+#if UNITY_ANDROID
+        if (IGameModeController.CurrentMode == GameMode.Hard)
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_the_hard_way);
 #endif
     }
 
@@ -219,11 +220,13 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
             _permamentFishPoolService.TryGetFish(fishObject, out fish);//cucttlefishes | dartfhis | pufferfish
     }
 
-    public bool IsCollideWithFishMouth(Collider possibleMouth, out FishStatsController fish) {
-        Transform parentFish = possibleMouth.attachedRigidbody.transform;
+    public bool IsCollideWithFish(Collider possibleFishCollider, out FishStatsController fish, bool isNeedMouthCollision = true) {
+        Transform parentFish = possibleFishCollider.attachedRigidbody.transform;
         fish = null;
 
-        if (possibleMouth.isTrigger//only mouth (trigger collider)
+        bool condition = isNeedMouthCollision == possibleFishCollider.isTrigger;
+
+        if (condition//only mouth (trigger collider)
             && parentFish.CompareTag("Player")
             && TryGetFish(parentFish.gameObject, out fish))
             return true;
@@ -232,37 +235,37 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     }
 
     void CheckPlayerLvlAchievements(FishLevel playerLvl) {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
         switch (playerLvl) {
             case FishLevel.Mackerel:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_so_thats_how_it_is);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_so_thats_how_it_is);
             break;
             //case FishLevel.Moray://not 
             //    break;
             case FishLevel.Lionfish:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_i_am_the_danger);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_i_am_the_danger);
             break;
             case FishLevel.Barracuda:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_mackerel_again);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_mackerel_again);
             break;
             case FishLevel.Tuna:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_finally_true_speed);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_finally_true_speed);
             break;
             case FishLevel.HammerShark:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_got_a_hammer__now_bring_the_nails);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_got_a_hammer__now_bring_the_nails);
             break;
             case FishLevel.TigerShark:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_grrr_meow);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_grrr_meow);
             break;
             case FishLevel.WhiteShark:
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_but_its_gray);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_but_its_gray);
             break;
         }
 #endif
     }
 
     private void OnDisable() {
-        if (GameModeWnd.CurrentMode != GameMode.Hard)//in case of death & automatic scene reload
+        if (IGameModeController.CurrentMode != GameMode.Hard)//in case of death & automatic scene reload
             _playerSpawnService.SavePlayerData();
 
         _playerSpawnService.OnPlayerLVLup -= CheckPlayerLvlAchievements;//if current player respawn not called from save, check achievements maybe new lvl reached 

@@ -13,27 +13,37 @@ public class GameResultWnd : WindowBase {
     [SerializeField] TextMeshProUGUI multiplier;
     [SerializeField] TextMeshProUGUI finalShells;
     [SerializeField] TextMeshProUGUI doubleShells;
+
     [SerializeField] Button doubleShellsB;
+    [SerializeField] Button collectExitB;
 
     [Inject] private readonly IAdsManager _adsManager;
     [Inject] private readonly ISanctuariesManager _sanctuariesManager;
+    [Inject] private readonly IAudioPlayService _audioPlayService;
+    [Inject] private readonly ISceneLoader _sceneLoader;
 
 
     private int _receivedShells = 0;
-    //private bool isAlreadyReceivedDoublePrice = false;
 
 
     void OnEnable() {
         InitWnd();
 
 #if !UNITY_STANDALONE_WIN
-        if (_adsManager != null) {
-            _adsManager.OnAdButtonsInteractable += AdInteractable;
-            _adsManager.OnDoubleShellsRewarded += OnDoubleShellsReceive;
-            doubleShellsB.onClick.AddListener(() => _adsManager.OnDoubleShellsClick());
-        }
+        doubleShellsB.onClick.RemoveAllListeners();
+        collectExitB.onClick.RemoveAllListeners();
+
+        doubleShellsB.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
+        collectExitB.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
+
+        collectExitB.onClick.AddListener(() => _sceneLoader.OnLoad_MainMenuScene());
+        doubleShellsB.onClick.AddListener(() => _adsManager.OnDoubleShellsClick());
+
+        _adsManager.OnAdButtonsInteractable += AdInteractable;
+        _adsManager.OnDoubleShellsRewarded += OnDoubleShellsReceive;
 #endif
     }
+
     private void OnDisable() {
         doubleShellsB.onClick.RemoveAllListeners();
         _receivedShells = 0;
@@ -46,8 +56,6 @@ public class GameResultWnd : WindowBase {
 #endif
     }
 
-
-
     void AdInteractable(bool interactable) {
         if (doubleShellsB != null)
             if (_receivedShells > 0)
@@ -58,7 +66,7 @@ public class GameResultWnd : WindowBase {
 
     public void AddShellsWithoutWnd() {
         float reachedScore = PlayerScoreService.Score;
-        float currentMultiplier = GameModeWnd.CurrentMode switch {
+        float currentMultiplier = IGameModeController.CurrentMode switch {
             GameMode.Easy => GameStaticInfo.EASY_MODE_SHELLS_MULTIPLIER,
             GameMode.Medium => GameStaticInfo.MEDIUM_MODE_SHELLS_MULTIPLIER,
             GameMode.Hard => GameStaticInfo.HARD_MODE_SHELLS_MULTIPLIER,
@@ -72,7 +80,7 @@ public class GameResultWnd : WindowBase {
 
     void InitWnd() {
         float reachedScore = PlayerScoreService.Score;
-        float currentMultiplier = GameModeWnd.CurrentMode switch {
+        float currentMultiplier = IGameModeController.CurrentMode switch {
             GameMode.Easy => GameStaticInfo.EASY_MODE_SHELLS_MULTIPLIER,
             GameMode.Medium => GameStaticInfo.MEDIUM_MODE_SHELLS_MULTIPLIER,
             GameMode.Hard => GameStaticInfo.HARD_MODE_SHELLS_MULTIPLIER,

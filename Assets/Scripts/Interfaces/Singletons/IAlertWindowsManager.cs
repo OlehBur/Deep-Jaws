@@ -7,10 +7,12 @@ public interface IAlertWindowsManager {
     void ActivateLoadingPanelWnd(bool isActive);
     void ActivateAreUSureNewGameWnd(bool isActive, Action onConfirm);
     void ActivateAreUSureExitGameWnd(bool isActive, Action onConfirm);
-    void ActivateNoInternetConnectionWnd(bool isActive);
     void ActivateLicenseFailedWnd(bool isActive);
     void ActivateSettingsWnd(bool isActive);
     void ActivateGuidebookWnd(bool isActive);
     void ActivateDemoWnd(bool isActive);
+    void ActivateNewUpdWnd(bool isActive);
+    void ActivateNoInternetWnd(bool isActive);
+
     void FirstNoConnectionOpen();
 }

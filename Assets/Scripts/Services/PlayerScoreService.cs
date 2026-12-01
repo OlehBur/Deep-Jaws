@@ -5,7 +5,8 @@ using VContainer.Unity;
 
 
 public class PlayerScoreService : IStartable, IDisposable {
-    [Inject] private readonly IPlayerFishPoolService _playerPoolService;
+    private readonly IPlayerFishPoolService _playerPoolService;
+    private readonly IGPGManager _gpgManager;
 
     private FishStatsController _player;
 
@@ -15,6 +16,12 @@ public class PlayerScoreService : IStartable, IDisposable {
 
     private const string DEATHS_KEY = "Deaths";
 
+
+    [Inject]
+    public PlayerScoreService(IPlayerFishPoolService playerPoolService, IGPGManager gpgManager) {
+        _playerPoolService = playerPoolService;
+        _gpgManager = gpgManager;
+    }
 
     public void Start() {
         _playerPoolService.OnPlayerRespawn += PlayerReconnect;
@@ -30,13 +37,13 @@ public class PlayerScoreService : IStartable, IDisposable {
                 _player.OnFishEat += OnScoreAdd;
             }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-            if (GameStaticInfo.Gamemode == GameMode.Easy) {
+#if UNITY_ANDROID 
+            if (IGameModeController.CurrentMode == GameMode.Easy) {
                 EasyDeaths++;
-                GPG_Manager.Instance?.OnSavePlayerDeathsToLeaderBoard(EasyDeaths);
+                _gpgManager.OnSavePlayerDeathsToLeaderBoard(EasyDeaths);
             }
-            else if (GameStaticInfo.Gamemode == GameMode.Hard) {
-                GPG_Manager.Instance?.OnSavePlayerScoreToLeaderBoard(GetLederboardByGameMode(), Score);
+            else if (IGameModeController.CurrentMode == GameMode.Hard) {
+                _gpgManager.OnSavePlayerScoreToLeaderBoard(GetLederboardByGameMode(), Score);
                 Score = 0; // Reset score when the player is disabled
                            //Debug.Log("LeadBoardScore PlayerReconnect");
             }
@@ -71,18 +78,18 @@ public class PlayerScoreService : IStartable, IDisposable {
     }
 
     public void OnPauseMenuOpen() {//save score when the pause menu is opened
-#if UNITY_ANDROID && !UNITY_EDITOR
-        GPG_Manager.Instance?.OnSavePlayerScoreToLeaderBoard(GetLederboardByGameMode(), Score);
-    //Score = 0; // Reset score when the player is disabled
-    //Debug.Log("LeadBoardScore OnDisable");
+#if UNITY_ANDROID
+        _gpgManager.OnSavePlayerScoreToLeaderBoard(GetLederboardByGameMode(), Score);
+        //Score = 0; // Reset score when the player is disabled
+        //Debug.Log("LeadBoardScore OnDisable");
 #endif
     }
 
     public void OnResetScore() => Score = 0;
 
     public void Dispose() {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        GPG_Manager.Instance?.OnSavePlayerScoreToLeaderBoard(GetLederboardByGameMode(), Score);
+#if UNITY_ANDROID 
+        _gpgManager.OnSavePlayerScoreToLeaderBoard(GetLederboardByGameMode(), Score);
         Score = 0; // Reset score when the player is disabled
         //Debug.Log("OnApplicationQuit");
 #endif
@@ -97,7 +104,7 @@ public class PlayerScoreService : IStartable, IDisposable {
     }
 
     string GetLederboardByGameMode() {
-        return GameModeWnd.CurrentMode switch {
+        return IGameModeController.CurrentMode switch {
             GameMode.Easy => GPGSIds.leaderboard_harbor_breeze_appetite,
             GameMode.Medium => GPGSIds.leaderboard_ocean_voyage_appetite,
             GameMode.Hard => GPGSIds.leaderboard_deadly_maelstrom_appetite,

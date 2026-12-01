@@ -61,8 +61,10 @@ public class BloodbloomController : EffectPlantBase {
     }
 
     void ActivateLockTriggerStage(bool isActivate) {
-        aggressivenessTrigger.Collider.enabled = isActivate;
-        aggressivenessTrigger.gameObject.SetActive(isActivate);
-        innerLight.enabled = isActivate;
+        if (aggressivenessTrigger != null && innerLight != null) {
+            aggressivenessTrigger.Collider.enabled = isActivate;
+            aggressivenessTrigger.gameObject.SetActive(isActivate);
+            innerLight.enabled = isActivate;
+        }
     }
 }

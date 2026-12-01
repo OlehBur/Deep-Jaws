@@ -17,7 +17,7 @@ public class HydraController : MonoBehaviour {
         if (other.attachedRigidbody == null)
             return;
 
-        if (_spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController fish)
+        if (_spawnOrchestrator.IsCollideWithFish(other, out FishStatsController fish)
             && fish.IsVisible) {
 
             animator.Play(ANIMATION_NAME);

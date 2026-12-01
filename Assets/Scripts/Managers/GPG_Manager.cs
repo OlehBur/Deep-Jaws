@@ -8,7 +8,6 @@ using GooglePlayGames;
 using GooglePlayGames.BasicApi;
 using System.Reflection;
 using System.Collections;
-using UnityEngine.SceneManagement;
 using System.Linq;
 using UnityEngine.SocialPlatforms;//?!
 #endif
@@ -49,7 +48,6 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
             return;
         }
         //Debug.LogWarning("OnShowAchievements called");
-
 
         _alertWindowsManager.ActivateLoadingPanelWnd(true);
         PlayGamesPlatform.Instance.ShowAchievementsUI(OnLeaderboardAchiClosed);
@@ -171,7 +169,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
 
     void ShowNoConnectionIfNeed() {
         if (Application.internetReachability == NetworkReachability.NotReachable)
-            _alertWindowsManager.ActivateNoInternetConnectionWnd(true);
+            _alertWindowsManager.ActivateNoInternetWnd(true);
     }
 
     public void OnSavePlayerScoreToLeaderBoard(string leaderboard, long score) {
@@ -267,12 +265,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
 
 #pragma warning restore 0618
 #if UNITY_ANDROID
-    void OnTriggerWakeUpAchi() {
-        OnTriggerAchievement(GPGSIds.achievement_its_time_to_wake_up);
-        //Debug.LogWarning(GPGSIds.achievement_its_time_to_wake_up);
-    }
-
-    public static void OnTriggerAchievement(string achievementKey) {
+    public void OnTriggerAchievement(string achievementKey) {
         if (GameManager.IsInternetNotAvailable) {
             Debug.LogWarning("achievement is not included: there is no internet!");
             return;

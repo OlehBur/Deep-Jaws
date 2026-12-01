@@ -149,7 +149,6 @@ public class StoreWnd : WindowBase {
     }
 
     void UpdatePaidSkinsSection(PurchasedSkins purchasedSkins, AccountData data) {
-        //#if UNITY_ANDROID && !UNITY_EDITOR
         if (data == null)
             data = ProgressSaver.IsAccountDataExist ?
                    ProgressSaver.LoadAccountData() : new();
@@ -191,7 +190,7 @@ public class StoreWnd : WindowBase {
             data = new();
     }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID
     void OpenPreviewWithCurrentSkin(Skin skin) {
         skinsPreviewWnd.SetVisualizeSkin(skin);
         skinsPreviewWnd.OnOpen();

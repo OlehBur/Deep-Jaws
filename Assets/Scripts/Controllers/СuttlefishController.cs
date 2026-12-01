@@ -102,7 +102,7 @@ public class СuttlefishController : MonoBehaviour {
             return;
 
         if (curentPoisonCooldown == 0 && fish.IsVisible
-           && _spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController enemyFish)
+           && _spawnOrchestrator.IsCollideWithFish(other, out FishStatsController enemyFish)
            && enemyFish.Level > GameStaticInfo.PEACEFUL_FISH_LVL) {
 
             _audioManager.PlayVFX(VFX_clip.Cuttlefish);

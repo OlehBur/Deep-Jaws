@@ -42,6 +42,7 @@ public class EffectManager : MonoBehaviour {
     //via resolver
     [Inject] private readonly IAudioPlayService _audioManager;
     [Inject] private readonly IVFXPoolService _vfxPoolService;
+    [Inject] private readonly IGPGManager _gpgManager;
 
     private const float X_OFFSET_DOUBLE = .6f;
     private const float X_OFFSET_TRIPLE = 1.2f;
@@ -209,12 +210,12 @@ public class EffectManager : MonoBehaviour {
     }
 
     private void CheckAchievements() {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (IsEffectActive(FishEffectType.SprintSpeed) && IsEffectActive(FishEffectType.CurrentSpeed)/*activeEffects.ContainsKey(FishEffectType.SprintSpeed) && activeEffects.ContainsKey(FishEffectType.CurrentSpeed)*/)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_youre_fast_as_flash);
+#if UNITY_ANDROID 
+        if (IsEffectActive(FishEffectType.SprintSpeed) && IsEffectActive(FishEffectType.CurrentSpeed))
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_youre_fast_as_flash);
 
         if (GetActiveEffectCnt(TypeEffects.VisibleUI) >= 4)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_thats_impossible_seriously);
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_thats_impossible_seriously);
 #endif
     }
 
@@ -268,7 +269,7 @@ public class EffectManager : MonoBehaviour {
             FishEffectType.Shield => CreateShieldEffect(),
             FishEffectType.CurrentSpeed => CreateCurrentEffect(),
             FishEffectType.Stun => new StunEffect(rb),
-            FishEffectType.StunInitiator => new StunInitiatorEffet(),
+            FishEffectType.StunInitiator => new StunInitiatorEffet(_gpgManager),
             FishEffectType.SprintSpeed => CreateSprintEffect(),
             FishEffectType.FreezeTime => CreateFreezeTimeEffect(),
             FishEffectType.Poison => CreatePoisonEffect(),

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using UnityEngine;
 using UnityEditor;
 using System.IO;
@@ -69,3 +70,4 @@ public class ShaderTextureBakerWindow : EditorWindow {
         Debug.Log($"[ShaderBaker] Texture saved to: Assets/Textures/Baked/{finalName}.png");
     }
 }
+#endif

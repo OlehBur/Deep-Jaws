@@ -21,7 +21,7 @@ public class PufferfishController : MonoBehaviour {
             return;
 
         //Debug.Log(spawnManager);
-        if (_spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController fish)
+        if (_spawnOrchestrator.IsCollideWithFish(other, out FishStatsController fish)
             && fish.IsVisible && fish.Level != FishLevel.Pufferfish && !_startedAnimation /*&& !audioSource.isPlaying*/) {
 
             animator.Play(PUFFERFISH_BLOW_ANIMATION);
@@ -34,7 +34,7 @@ public class PufferfishController : MonoBehaviour {
         if (other.attachedRigidbody == null)
             return;
 
-        if (_spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController fish)
+        if (_spawnOrchestrator.IsCollideWithFish(other, out FishStatsController fish)
             && fish.IsVisible && fish.Level != FishLevel.Pufferfish && _startedAnimation) {
             _startedAnimation = false;
             animator.Play(PUFFERFISH_REVERSE_BLOW_ANIMATION);
@@ -46,7 +46,7 @@ public class PufferfishController : MonoBehaviour {
             return;
 
         if (!collision.collider.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD)
-             && _spawnOrchestrator.IsCollideWithFishMouth(collision.collider, out FishStatsController fish)
+             && _spawnOrchestrator.IsCollideWithFish(collision.collider, out FishStatsController fish, false)
             && fish.Level != FishLevel.Pufferfish)
             fish.TakeDamage(GameStaticInfo.PUFFERFISH_DAMAGE);
     }
@@ -55,7 +55,8 @@ public class PufferfishController : MonoBehaviour {
         if (collision.collider.attachedRigidbody == null)
             return;
 
-        if (_spawnOrchestrator.IsCollideWithFishMouth(collision.collider, out FishStatsController fish)
+        if (!collision.collider.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD)
+            && _spawnOrchestrator.IsCollideWithFish(collision.collider, out FishStatsController fish, false)
             && fish.Level != FishLevel.Pufferfish) {
             _currentTimeCollision += DJTime.FixedDeltaTime;
 

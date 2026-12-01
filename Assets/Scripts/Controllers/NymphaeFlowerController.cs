@@ -11,18 +11,20 @@ public class NymphaeFlowerController : EffectPlantBase {
     private const string FLOWER_REVERSE_ANIM_NAME = "Nymphae_Flower_reverse";
     private const float MAX_RESPAWN_TIME = 180f; //3 minutes
 
-    [Inject] private readonly IAudioPlayService _audioManager; 
+    [Inject] private readonly IAudioPlayService _audioManager;
     [Inject] private readonly IVFXPoolService _vfxPoolService;
+    [Inject] private readonly IGPGManager _gpgManager;
 
 
     void Start() {
         //Debug.LogWarning("Changed flower time");
         StartInvoke(MAX_RESPAWN_TIME);
-        pearlTrigger.OnSuccessfullyTriggered += SuccessTriggerHandler;
+        if (pearlTrigger != null)
+            pearlTrigger.OnSuccessfullyTriggered += SuccessTriggerHandler;
     }
 
     void SuccessTriggerHandler(EffectManager effectManager) {
-        if (effectManager.CompareTag("Player") 
+        if (effectManager.CompareTag("Player")
             && effectManager.TryGetComponent(out FishAnim fishAnim)) {
 
             fishAnim.ActivateBiteAnimation(isNeedParticles: false);
@@ -30,16 +32,18 @@ public class NymphaeFlowerController : EffectPlantBase {
             _vfxPoolService.ActivateObjectFromPool(FishVFX.AggressivenessExplode, null, pearlTrigger.transform.position, Vector3.one, Quaternion.identity);
             TriggerDeactivateEvent();
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_a_fragile_beauty_in_a_sea_of_decay);
+#if UNITY_ANDROID 
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_a_fragile_beauty_in_a_sea_of_decay);
 #endif
         }
     }
 
     void ActivateLockTriggerStage(bool isActivate) {
-        pearlTrigger.Collider.enabled = isActivate;
-        pearlTrigger.gameObject.SetActive(isActivate);
-        innerLight.enabled = isActivate;
+        if (pearlTrigger != null && innerLight != null) {
+            pearlTrigger.Collider.enabled = isActivate;
+            pearlTrigger.gameObject.SetActive(isActivate);
+            innerLight.enabled = isActivate;
+        }
     }
 
     protected override void StartInvokeInternal() {

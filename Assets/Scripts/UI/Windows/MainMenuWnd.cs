@@ -5,7 +5,6 @@ using VContainer;
 
 
 public interface IMainMenuNavigation {
-    //void ActivateMainMenuContainer(bool isActive);
     void OnSanctuaryClick();
     void OnNewGameClick();
     void OnSkipGuide();
@@ -19,10 +18,10 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
     [Inject] private readonly IAlertWindowsManager _alertWindowsManager;
     [Inject] private readonly ILicenseValidator _licenseValidator;
     [Inject] private readonly IAudioPlayService _audioPlayService;
+    [Inject] private readonly IGPGManager _gpgManager;
 
     [SerializeField] GPGServicesWnd gpgServicesWnd;
     [SerializeField] StoreWnd storeWnd;
-    //[SerializeField] GameModeWnd gameModeWnd;
     [SerializeField] SkinsPreviewWnd skinsPreviewWnd;
     [SerializeField] Button continueButton; //for ensuring the visibility of the continue game button if there is saved data
     [SerializeField] Button newGameButton;
@@ -48,7 +47,7 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
         _isWorldDataExist = ProgressSaver.IsWorldDataExist;
         if (continueButton != null) {// Initialize the continue button visibility based on saved data
             continueButton.gameObject.SetActive(_isWorldDataExist);
-            GameModeWnd.GamemodeInitSet(_isWorldDataExist ? ProgressSaver.LoadWorldData().gameMode : GameMode.None);
+            IGameModeController.GamemodeInitSet(_isWorldDataExist ? ProgressSaver.LoadWorldData().gameMode : GameMode.None);
         }
     }
 
@@ -133,16 +132,16 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
     }
 
     public void OnCompleteGuide() {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (isWorldDataExist)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_you_have_my_respect);
+#if UNITY_ANDROID
+        if (ProgressSaver.IsWorldDataExist)
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_you_have_my_respect);
 #endif
     }
 
     public void OnSkipGuide() {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (!isWorldDataExist)
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_are_you_serious);
+#if UNITY_ANDROID 
+        if (!ProgressSaver.IsWorldDataExist)
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_are_you_serious);
 #endif
     }
 

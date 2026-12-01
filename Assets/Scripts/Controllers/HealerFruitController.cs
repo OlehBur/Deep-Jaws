@@ -30,6 +30,8 @@ public class HealerFruitController : MonoBehaviour {
     [Inject] private readonly IAudioPlayService _audioManager;
     [Inject] private readonly IVFXPoolService _vfxPoolService;
     [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
+    [Inject] private readonly IGPGManager _gpgManager;
+
     private Material _fruitMaterial; // reference to the material for emission color
     private float _lightIntensity;
     private Vector3 _growthScale;
@@ -67,11 +69,11 @@ public class HealerFruitController : MonoBehaviour {
         if (other.isTrigger && parentFish.CompareTag("Player") && _spawnOrchestrator.TryGetFish(parentFish.gameObject, out FishStatsController fish)/*parentFish.TryGetComponent<Fish>(out Fish fish)*/
             && parentFish.TryGetComponent(out FishAnim animManager)) {
 
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID 
             const float MIN_HEALTH_MULTIPLIER = 0.3f;//_TO_TRIGGER_MarineMedicine
 
             if (fish.Health <= fish./*MaxHealth*/DefaultInfo.MaxHealth * MIN_HEALTH_MULTIPLIER)
-                GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_algae_are_beneficial_to_health);
+                _gpgManager.OnTriggerAchievement(GPGSIds.achievement_algae_are_beneficial_to_health);
 #endif
 
             _audioManager.PlayVFX(VFX_clip.Heal);

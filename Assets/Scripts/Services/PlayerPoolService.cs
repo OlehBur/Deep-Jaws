@@ -17,6 +17,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
 
     private readonly FishSkinInfo _fishSkinManager;
     private readonly IAdsManager _adsManager;
+    private readonly IGPGManager _gpgManager;
 
     public event Action<FishStatsController, bool> OnPlayerRespawn;//bool - is respawn after death
     public event Action<FishStatsController> OnFishDie;
@@ -30,11 +31,12 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
 
 
     [Inject]
-    public PlayerPoolService(FishPrefabsInfo fishPrefabs, FishSkinInfo fishSkinManager, IObjectResolver resolver, IAdsManager adsManager) : base(fishPrefabs, resolver) {
+    public PlayerPoolService(FishPrefabsInfo fishPrefabs, FishSkinInfo fishSkinManager, IObjectResolver resolver, IAdsManager adsManager, IGPGManager gpgManager) : base(fishPrefabs, resolver) {
         _savedWorldData = ProgressSaver.LoadWorldData();
 
         _fishSkinManager = fishSkinManager;
         _adsManager = adsManager;
+        _gpgManager = gpgManager;
 
         _playerInitSpawnPos = Vector3.up * GameStaticInfo.FISH_SPAWN_HEINGT;//in center map
                                                                             //InitPlayerPool(fishPrefabs, fishPoolParent, audioManager, fishAdditionalCompManager, fishSkinManager);
@@ -161,7 +163,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         worldPlayerData.playerHealth = PlayerCurrentFish.Health;
         worldPlayerData.playerLevel = PlayerCurrentFish.Level;
         worldPlayerData.playerProgress = PlayerCurrentFish.Progress;
-        worldPlayerData.gameMode = GameModeWnd.CurrentMode;
+        worldPlayerData.gameMode = IGameModeController.CurrentMode;
 
         ProgressSaver.SaveData(worldPlayerData);
     }
@@ -209,8 +211,8 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         if (isDie) {//apply shield effect after every player death
 
             playerEffectManager.SetEffectInQueue(FishEffectType.Shield, GameStaticInfo.PLAYER_INIT_SHIELD_DURATION);
-#if UNITY_ANDROID && !UNITY_EDITOR
-            GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_here_we_go_again);
+#if UNITY_ANDROID 
+            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_here_we_go_again);
 #endif
         }
         else {

@@ -11,9 +11,10 @@ public class NoEscapeAchieveController : MonoBehaviour {
     private void OnCollisionEnter(Collision collision) {
         Rigidbody victimRb = collision.collider.attachedRigidbody;
 
-        if (_spawnOrchestrator.IsCollideWithFishMouth(collision.collider, out FishStatsController fish)
+        if (_spawnOrchestrator.IsCollideWithFish(collision.collider, out FishStatsController fish)
             && fish.Level == FishLevel.SeaBass) {
-#if UNITY_ANDROID && !UNITY_EDITOR
+
+#if UNITY_ANDROID 
             _gpgManager.OnTriggerAchievement(GPGSIds.achievement_youre_not_escaping_this);
             //Debug.LogWarning("Achievement triggered for NoEscape");
 #endif

@@ -83,7 +83,7 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
         _settingsUI.ShadowFixSl.value = GameStaticInfo.SETTINGS_DEFAULT_SHADOW_FIX;
         _settingsUI.GameResolutSl.value = GameStaticInfo.SETTINGS_DEFAYLT_GAME_RESOLUTION;
         _settingsUI.ShadowResolution.value = GameStaticInfo.SETTINGS_DEFAULT_GAME_RESOLUTION_INDEX;
-        _settingsUI.FramerateDropdown.value = (int)SettingsWnd.Framerate.Max;
+        _settingsUI.FramerateDropdown.value = (int)SettingsWnd.Framerate.F30;
         _settingsUI.AutoHideUI_tog.isOn = true;
     }
 

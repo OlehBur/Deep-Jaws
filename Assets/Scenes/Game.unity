@@ -119534,6 +119534,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2349841911315356887, guid: ff2421d02ae146b48b12d8dd42d12d8a, type: 3}
   m_PrefabInstance: {fileID: 934646667}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &934646669 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1397585499506445813, guid: ff2421d02ae146b48b12d8dd42d12d8a, type: 3}
+  m_PrefabInstance: {fileID: 934646667}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &934993887
 GameObject:
   m_ObjectHideFlags: 0
@@ -267495,6 +267506,7 @@ MonoBehaviour:
   finalShells: {fileID: 1352142982}
   doubleShells: {fileID: 1385037050}
   doubleShellsB: {fileID: 213674853}
+  collectExitB: {fileID: 934646669}
 --- !u!95 &2140008469
 Animator:
   serializedVersion: 7
@@ -269864,6 +269876,10 @@ PrefabInstance:
     - target: {fileID: 9134942550853126139, guid: 34376e8aa86118c4e8be8350b2e933ae, type: 3}
       propertyPath: m_Name
       value: Swimbait
+      objectReference: {fileID: 0}
+    - target: {fileID: 9134942550853126139, guid: 34376e8aa86118c4e8be8350b2e933ae, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -272355,6 +272371,10 @@ PrefabInstance:
     - target: {fileID: 8782203237729026376, guid: c458aba28f997f444a962c1c4360ee45, type: 3}
       propertyPath: m_Name
       value: BloodbloomCoral
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782203237729026376, guid: c458aba28f997f444a962c1c4360ee45, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -14,22 +14,30 @@ public interface IGameManager {
 }
 
 public class GameManager : IGameManager, IInitializable, IDisposable {
-    //public class GameManager : MonoBehaviour, IGameManager {
-    [Inject] private readonly ISettingsController _settingsControllerUI;
-    [Inject] private readonly IGraphicManager _graphicManager;
+    private readonly ISettingsController _settingsControllerUI;
+    private readonly IGraphicManager _graphicManager;
 
     public event Action<bool> OnGamePause;
 
     public static float CurrentDefaultGameTime { get; private set; }
     public static readonly float DEFAULT_GAME_TIME = 1f;
     public static readonly bool IsRunOnPC = GameStaticInfo.IsRunningOnPlayGamesPC() || Application.isEditor || IS_PC_DEMO;
-    public static float CurrentFixedDeltaTime { get; private set; } = FIXED_DELTA_TINE_LOW;
+    public static float CurrentFixedDeltaTime { get; private set; } = FIXED_DELTA_TIME_MOBILE;
     public static bool IsGamePaused => DJTime.TimeScale == 0f;
-    
+
     public const bool IS_PC_DEMO = false;
 
-    private const float FIXED_DELTA_TINE_HIGH = .02f;
-    private const float FIXED_DELTA_TINE_LOW = .05f;
+    //private const float FIXED_DELTA_TINE_HIGH = .02f;
+    //private const float FIXED_DELTA_TINE_LOW = .05f;
+    private const float FIXED_DELTA_TIME_PC = 0.02f;     // 50 Hz 
+    private const float FIXED_DELTA_TIME_MOBILE = 0.0333f; // 30 Hz
+
+
+    [Inject]
+    public GameManager(ISettingsController settingsControllerUI, IGraphicManager graphicManager) {
+        _settingsControllerUI = settingsControllerUI;
+        _graphicManager = graphicManager;
+    }
 
     //game init
     public void Initialize() {
@@ -49,19 +57,25 @@ public class GameManager : IGameManager, IInitializable, IDisposable {
     }
 
     void SetFixedDelta() {
-        if (SystemInfo.processorCount < 5) {
-            //Application.targetFrameRate = 30;
-            DJTime.SetFixedTime(FIXED_DELTA_TINE_LOW);
-            CurrentFixedDeltaTime = FIXED_DELTA_TINE_LOW;
-        }
-        else {
-            //Application.targetFrameRate = 60;
-            DJTime.SetFixedTime(FIXED_DELTA_TINE_HIGH);
-            CurrentFixedDeltaTime = FIXED_DELTA_TINE_HIGH;
-        }
+        //if (SystemInfo.processorCount < 5) {
+        //    //Application.targetFrameRate = 30;
+        //    DJTime.SetFixedTime(FIXED_DELTA_TINE_LOW);
+        //    CurrentFixedDeltaTime = FIXED_DELTA_TINE_LOW;
+        //}
+        //else {
+        //    //Application.targetFrameRate = 60;
+        //    DJTime.SetFixedTime(FIXED_DELTA_TINE_HIGH);
+        //    CurrentFixedDeltaTime = FIXED_DELTA_TINE_HIGH;
+        //}
+        float targetFixed = Application.isMobilePlatform
+        ? FIXED_DELTA_TIME_MOBILE
+        : FIXED_DELTA_TIME_PC;
+
+        DJTime.SetFixedTime(targetFixed);
+        CurrentFixedDeltaTime = targetFixed;
     }
 
-    public static void SetFixedDeltaTime(bool isRestoreTime, float newDelta = FIXED_DELTA_TINE_LOW) {
+    public static void SetFixedDeltaTime(bool isRestoreTime, float newDelta = FIXED_DELTA_TIME_MOBILE) {
         if (isRestoreTime)
             DJTime.SetFixedTime(CurrentFixedDeltaTime);
         else

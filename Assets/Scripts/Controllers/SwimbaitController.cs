@@ -33,7 +33,7 @@ public class SwimbaitController : MonoBehaviour {
             return;
 
         if (baiteModelCollider.enabled
-            && _spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController fish)
+            && _spawnOrchestrator.IsCollideWithFish(other, out FishStatsController fish)
             && !fish.Rb.isKinematic) {
 
             baiteModelCollider.enabled = false;

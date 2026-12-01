@@ -26,6 +26,7 @@ public class PauseMenuNavigation : MonoBehaviour {
     private void Start() {
         InitButtonListeners();
         _gameManager.OnGamePause += OnPauseChanged;
+        _gameHudController.OnResultWndOpened += () => gameObject.SetActive(false);
     }
 
     void OnPauseChanged(bool isPause) {
@@ -38,16 +39,16 @@ public class PauseMenuNavigation : MonoBehaviour {
     }
 
     void GameModeTitlesInit() {//init gamemode buttons        
-        if (GameModeWnd.CurrentMode == GameMode.None) {
+        if (IGameModeController.CurrentMode == GameMode.None) {
             Debug.LogWarning("Gamemode = None -> Activate gamemod auto-select (medium)");
-            GameModeWnd.GamemodeInitSet(GameMode.Medium);
+            IGameModeController.GamemodeInitSet(GameMode.Medium);
         }
 
         if (gamemodePauseTitles.Length == GameStaticInfo.GAMEMODES_COUNT) {
             foreach (GameObject tit in gamemodePauseTitles)
                 tit.SetActive(false);
 
-            gamemodePauseTitles[(int)GameModeWnd.CurrentMode].SetActive(true);
+            gamemodePauseTitles[(int)IGameModeController.CurrentMode].SetActive(true);
         }
         //Debug.LogWarning(GameStaticInfo.Gamemode);
     }
@@ -66,6 +67,6 @@ public class PauseMenuNavigation : MonoBehaviour {
         resumeButton.onClick.AddListener(() => _gameHudController.ActivatePauseWnd(false));
         settingsButton.onClick.AddListener(() => _alertWindowsManager.ActivateSettingsWnd(true));
         guideBookButton.onClick.AddListener(() => _alertWindowsManager.ActivateGuidebookWnd(true));
-        exitButton.onClick.AddListener(() => _alertWindowsManager.ActivateAreUSureExitGameWnd(true, _playerSpawnService.SavePlayerData));
+        exitButton.onClick.AddListener(() => _alertWindowsManager.ActivateAreUSureExitGameWnd(true, _gameHudController.OnSureSaveExitGame));
     }
 }

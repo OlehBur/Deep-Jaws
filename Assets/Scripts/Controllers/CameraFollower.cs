@@ -21,9 +21,9 @@ public class CameraFollower : MonoBehaviour {
 
     private const float DEFAULT_HEIGHT_OFFSET = 6.5f;
     /*[SerializeField]*/
-    private const float DEFAULT_FORWARD_OFFSET = 1f;
+    private const float DEFAULT_FORWARD_OFFSET = 3f;
     private const float CAM_FWD_DYNAMIC_SHIFT = 5f;
-    private const float POSITION_DELTA = .01f;
+    private const float POSITION_DELTA = .5f;
     //private const float ROTATION_DELTA = .04f;
     private const float MAX_PROGRESS_RESPONS = 2f;
     private const float MIN_PROGRESS_VALUE = 0.1f;
@@ -145,7 +145,7 @@ public class CameraFollower : MonoBehaviour {
                 ref _currentVelocity,
                 _currentSmoothTime,
                 Mathf.Infinity,
-                POSITION_DELTA);
+                POSITION_DELTA * Time.unscaledDeltaTime);
         }
 
         //dynamicCamera.rotation = Quaternion.Slerp(dynamicCamera.rotation, _playerFish.RotationTransform.rotation, ROTATION_DELTA);//3d rot

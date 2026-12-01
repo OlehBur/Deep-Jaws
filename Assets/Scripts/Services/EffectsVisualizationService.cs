@@ -6,6 +6,7 @@ using VContainer.Unity;
 using System;
 using System.Threading.Tasks;
 using System.Threading;
+using VContainer;
 
 
 public interface IEffectsVisualizationService {
@@ -54,6 +55,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
     private const float DEPTHOFFIELD_MIN_STARTEND = 0f;
 
 
+    [Inject]
     public EffectsVisualizationService(IGraphicManager graphicManager) {
         _mainVolume = graphicManager.Volume;
     }
@@ -130,8 +132,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             _chromaticAberration.intensity.value = CHROMATICABERRATION_MAX_INTENSITY;
 
             while (isFreeze) {
-                isFreeze = effectManager.ActiveEffects.ContainsKey(FishEffectType.FreezeTime)
-                    && effectManager.ActiveEffects[FishEffectType.FreezeTime].Enabled;
+                isFreeze = effectManager.IsEffectActive(FishEffectType.FreezeTime);
                 await Task.Yield();
             }
 
@@ -171,8 +172,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             _colorAdjustments.saturation.value = COLORADJUSTMENTS_MAX_SATURATION;
 
             while (isBlindness) {
-                isBlindness = effectManager.ActiveEffects.ContainsKey(FishEffectType.Blindness)
-                    && effectManager.ActiveEffects[FishEffectType.Blindness].Enabled;
+                isBlindness = effectManager.IsEffectActive(FishEffectType.Blindness);
 
                 hueShift = Mathf.Sin(Time.time) * COLORADJUSTMENTS_RANGE_HUE_MULT;
                 _colorAdjustments.hueShift.value = hueShift;
@@ -226,8 +226,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             }
 
             while (isStun) {
-                isStun = effectManager.ActiveEffects.ContainsKey(FishEffectType.Stun)
-                    && effectManager.ActiveEffects[FishEffectType.Stun].Enabled;
+                isStun = effectManager.IsEffectActive(FishEffectType.Stun);
 
                 time = Time.time * LENS_DISORTION_OFFSET_SPEED;
                 x = Mathf.Cos(time) * LENS_DISORTION_OFFSET_MULT;
@@ -247,8 +246,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
                 x = Mathf.Lerp(x, 0f, normDelta);
                 y = Mathf.Lerp(y, 0f, normDelta);
 
-                if (!effectManager.ActiveEffects.TryGetValue(FishEffectType.Poison, out Effect effect)
-                    || !effect.Enabled) {//so check if stun not active
+                if (!effectManager.IsEffectActive(FishEffectType.Poison)) {//so check if stun not active
                     _lensDistortion.intensity.value = Mathf.Lerp(LENS_DISORTION_MAX_INTENS, LENS_DISORTION_DEFAULT_INTENS, normDelta);
                     _lensDistortion.scale.value = Mathf.Lerp(LENS_DISORTION_MAX_SCALE, LENS_DISORTION_DEFAULT_SCALE, normDelta);
                 }
@@ -281,16 +279,14 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             }
 
             while (isPoison) {
-                isPoison = effectManager.ActiveEffects.ContainsKey(FishEffectType.Poison)
-                    && effectManager.ActiveEffects[FishEffectType.Poison].Enabled;
+                isPoison = effectManager.IsEffectActive(FishEffectType.Poison);
                 _lensDistortion.intensity.value = LENS_DISORTION_MAX_INTENS;
                 _lensDistortion.scale.value = LENS_DISORTION_MAX_SCALE;
                 await Task.Yield();
             }
 
             //smooth fade
-            if (!effectManager.ActiveEffects.TryGetValue(FishEffectType.Stun, out Effect effect)
-                    || !effect.Enabled) {//poison and stun use same lens distortion//so check if stun not active
+            if (!effectManager.IsEffectActive(FishEffectType.Stun)) {//poison and stun use same lens distortion//so check if stun not active
 
                 deltaSmooth = 0f;
                 while (deltaSmooth < EFFECTS_FADE_DURATION) {
@@ -304,7 +300,7 @@ public class EffectsVisualizationService : IEffectsVisualizationService, IStarta
             }
         }
         finally {
-            if (!effectManager.ActiveEffects.TryGetValue(FishEffectType.Stun, out Effect effect) || !effect.Enabled) {
+            if (!effectManager.IsEffectActive(FishEffectType.Stun)) {
                 _lensDistortion.intensity.value = LENS_DISORTION_DEFAULT_INTENS;
                 _lensDistortion.scale.value = LENS_DISORTION_DEFAULT_SCALE;
             }

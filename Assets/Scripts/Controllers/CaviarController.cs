@@ -7,16 +7,16 @@ public class CaviarController : MonoBehaviour {
 
     [Inject] private readonly IPlayerFishPoolService _playeyPoolService;
     [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
+    [Inject] private readonly IGPGManager _gpgManager;
 
     private float _wavingAplitude;
-
-    private const float WAVING_SPEED = 1.2f;
     private float _current_reEnablerTime = 0f;
     private float _defaultY;
     private float _randinInitProgress;
 
-    private const float MAX_REENABLE_TIME = 300f; // max time to re-enable the caviar object
     private const string KEY_STR = "caviar_time_";
+    private const float WAVING_SPEED = 1.2f;
+    private const float MAX_REENABLE_TIME = 300f; // max time to re-enable the caviar object
     private const int MAX_CAVIAR_EATEN_CNT = 35;//to trigger achievement Gourmet
 
     private static int PlayerEatedCaviarCnt { get; set; }
@@ -48,15 +48,15 @@ public class CaviarController : MonoBehaviour {
         if (other.attachedRigidbody == null)
             return;
 
-        if (caviarModel.activeInHierarchy 
-            && _spawnOrchestrator.IsCollideWithFishMouth(other, out FishStatsController fish)) {
+        if (caviarModel.activeInHierarchy
+            && _spawnOrchestrator.IsCollideWithFish(other, out FishStatsController fish)) {
             fish.FeedCaviar();
 
             ++PlayerEatedCaviarCnt;
 
 #if UNITY_ANDROID 
             if (PlayerEatedCaviarCnt >= MAX_CAVIAR_EATEN_CNT)
-                GPG_Manager.OnTriggerAchievement(GPGSIds.achievement_overseas_gourmet);
+                _gpgManager.OnTriggerAchievement(GPGSIds.achievement_overseas_gourmet);
 #endif
 
             caviarModel.SetActive(false);//disable caviar object
