@@ -656,8 +656,8 @@
     "m_ObjectId": "0ed708f9d84445c0967fdf8a6c105ff5",
     "m_Title": "BaseAlbedo",
     "m_Position": {
-        "x": 741.9999389648438,
-        "y": 1174.0
+        "x": 742.0000610351563,
+        "y": 1174.0001220703125
     }
 }
 
@@ -839,7 +839,7 @@
     "m_ObjectId": "23f232257e894b2badc1b8f76a6e30e9",
     "m_Title": "TimeSett (if unsc not 0, than use default Time)",
     "m_Position": {
-        "x": 638.9999389648438,
+        "x": 639.0000610351563,
         "y": 561.0
     }
 }
@@ -885,6 +885,9 @@
             "m_Id": "fd01a13d289640a49d39722fd3d79eef"
         },
         {
+            "m_Id": "742b983b38704fff9fd4fd8e814fb001"
+        },
+        {
             "m_Id": "2fd437ec4e174ea78d7bc9d5a85f7420"
         }
     ],
@@ -904,7 +907,8 @@
         "51b04825-9be8-4d80-b083-8307dd95ad87",
         "92535640-8967-467c-862d-94bb78ae8d2c",
         "28a78b09-97c1-44f2-965d-a84b687bf292",
-        "d4c6c59f-5a41-4c99-a1a3-c04378e7dbc6"
+        "d4c6c59f-5a41-4c99-a1a3-c04378e7dbc6",
+        "4090a955-b7b1-4450-a0ac-b6324cef06fe"
     ],
     "m_PropertyIds": [
         1997724850,
@@ -913,7 +917,8 @@
         -1675704928,
         1127636185,
         -1257293258,
-        491051783
+        491051783,
+        -932160248
     ],
     "m_Dropdowns": [],
     "m_DropdownSelectedEntries": []
@@ -977,8 +982,8 @@
     "m_ObjectId": "36acd90f17c74b20a2d25810929d0b35",
     "m_Title": "Clamp rotation min-max",
     "m_Position": {
-        "x": 703.9999389648438,
-        "y": 399.99993896484377
+        "x": 704.0000610351563,
+        "y": 400.00006103515627
     }
 }
 
@@ -1609,8 +1614,8 @@
     "m_ObjectId": "69a9cb139892492d99b2b030dff5b8e7",
     "m_Title": "body mask",
     "m_Position": {
-        "x": 682.9999389648438,
-        "y": 890.9999389648438
+        "x": 683.0000610351563,
+        "y": 891.0000610351563
     }
 }
 
@@ -1705,6 +1710,22 @@
     "m_ShaderOutputName": "_MaxRotationValue",
     "m_StageCapability": 3,
     "m_Value": 0.0,
+    "m_DefaultValue": 0.0,
+    "m_Labels": [],
+    "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "742b983b38704fff9fd4fd8e814fb001",
+    "m_Id": -932160248,
+    "m_DisplayName": "Brightness",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "_Brightness",
+    "m_StageCapability": 3,
+    "m_Value": 3.0,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -2195,8 +2216,8 @@
     "m_ObjectId": "9f40b024601b417ab9708599cce2e05d",
     "m_Title": "FixeRotatipmArtefacts",
     "m_Position": {
-        "x": 644.9999389648438,
-        "y": 1007.9998779296875
+        "x": 645.0000610351563,
+        "y": 1008.0001220703125
     }
 }
 
@@ -2352,8 +2373,8 @@
     "m_ObjectId": "b2782bbd41ec4d19bf9d9a514f416738",
     "m_Title": "Waving",
     "m_Position": {
-        "x": 703.0,
-        "y": 703.9999389648438
+        "x": 703.0000610351563,
+        "y": 704.0000610351563
     }
 }
 
@@ -2553,7 +2574,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "_Scale",
     "m_StageCapability": 3,
-    "m_Value": 20.0,
+    "m_Value": 40.0,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -2784,10 +2805,10 @@
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
     "m_ObjectId": "dd43c4afd4d044a5a66e0d02178eada1",
     "m_Id": -1675704928,
-    "m_DisplayName": "GlintStep",
+    "m_DisplayName": "LightGlintStep",
     "m_SlotType": 0,
     "m_Hidden": false,
-    "m_ShaderOutputName": "_GlintStep",
+    "m_ShaderOutputName": "_LightGlintStep",
     "m_StageCapability": 3,
     "m_Value": 0.0,
     "m_DefaultValue": 0.0,
@@ -2901,7 +2922,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "_Sparkle_Spread",
     "m_StageCapability": 3,
-    "m_Value": 0.33000001311302187,
+    "m_Value": 0.30000001192092898,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false

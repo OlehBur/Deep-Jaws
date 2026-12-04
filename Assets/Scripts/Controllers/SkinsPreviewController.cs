@@ -27,7 +27,7 @@ public class SkinsPreviewController : MonoBehaviour, ISkinsPreviewController {
     [SerializeField] SkinnedMeshRenderer rainbow_Tuna;
     [SerializeField] SkinnedMeshRenderer invert_Seabass;
     [SerializeField] SkinnedMeshRenderer underwater_Mackerel;
-    [SerializeField] SkinnedMeshRenderer glitter_Lionfish;
+    [SerializeField] SkinnedMeshRenderer glitter_Tuna;
 
     [Inject] private readonly FishSkinInfo fishSkinManager;
 
@@ -64,7 +64,7 @@ public class SkinsPreviewController : MonoBehaviour, ISkinsPreviewController {
         fishSkinManager.InitSkin(sun_Lionfish, Skin.Sun, FishLevel.Lionfish);
         fishSkinManager.InitSkin(invert_Seabass, Skin.Invert, FishLevel.SeaBass);
         fishSkinManager.InitSkin(underwater_Mackerel, Skin.Underwater, FishLevel.Mackerel);
-        fishSkinManager.InitSkin(glitter_Lionfish, Skin.Glitter, FishLevel.Lionfish);
+        fishSkinManager.InitSkin(glitter_Tuna, Skin.Glitter, FishLevel.Tuna);
     }
 
 
@@ -116,6 +116,8 @@ public class SkinsPreviewController : MonoBehaviour, ISkinsPreviewController {
             Skin.Rainbow => rainbow_Tuna,
             Skin.Sun => sun_Lionfish,
             Skin.Invert => invert_Seabass,
+            Skin.Underwater => underwater_Mackerel,
+            Skin.Glitter => glitter_Tuna,
             _ => chameleon_Seabass
         };
 

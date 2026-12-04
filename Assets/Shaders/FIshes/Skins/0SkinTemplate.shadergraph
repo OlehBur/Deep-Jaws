@@ -4858,6 +4858,9 @@
             "m_Id": "d534baa42a0f41cf999079680d534aa9"
         },
         {
+            "m_Id": "e24f51b42a594698bedf06384c5f2999"
+        },
+        {
             "m_Id": "db4f2bee39e144efb039016119dae3a8"
         }
     ],
@@ -4877,7 +4880,8 @@
         "51b04825-9be8-4d80-b083-8307dd95ad87",
         "92535640-8967-467c-862d-94bb78ae8d2c",
         "28a78b09-97c1-44f2-965d-a84b687bf292",
-        "d4c6c59f-5a41-4c99-a1a3-c04378e7dbc6"
+        "d4c6c59f-5a41-4c99-a1a3-c04378e7dbc6",
+        "4090a955-b7b1-4450-a0ac-b6324cef06fe"
     ],
     "m_PropertyIds": [
         1997724850,
@@ -4886,7 +4890,8 @@
         -1675704928,
         1127636185,
         -1257293258,
-        491051783
+        491051783,
+        -932160248
     ],
     "m_Dropdowns": [],
     "m_DropdownSelectedEntries": []
@@ -5856,7 +5861,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "_Scale",
     "m_StageCapability": 3,
-    "m_Value": 80.0,
+    "m_Value": 20.0,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -6025,10 +6030,10 @@
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
     "m_ObjectId": "5f247aa819af4dc98cd3297e51a542ae",
     "m_Id": -1675704928,
-    "m_DisplayName": "GlintStep",
+    "m_DisplayName": "LightGlintStep",
     "m_SlotType": 0,
     "m_Hidden": false,
-    "m_ShaderOutputName": "_GlintStep",
+    "m_ShaderOutputName": "_LightGlintStep",
     "m_StageCapability": 3,
     "m_Value": 0.0,
     "m_DefaultValue": 0.0,
@@ -11123,7 +11128,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "_Power",
     "m_StageCapability": 3,
-    "m_Value": 30.0,
+    "m_Value": 50.0,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -11660,6 +11665,22 @@
     "m_CustomColors": {
         "m_SerializableColors": []
     }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "e24f51b42a594698bedf06384c5f2999",
+    "m_Id": -932160248,
+    "m_DisplayName": "Brightness",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "_Brightness",
+    "m_StageCapability": 3,
+    "m_Value": 3.0,
+    "m_DefaultValue": 0.0,
+    "m_Labels": [],
+    "m_LiteralMode": false
 }
 
 {
@@ -12512,7 +12533,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "_Sparkle_Spread",
     "m_StageCapability": 3,
-    "m_Value": 0.33000001311302187,
+    "m_Value": 0.30000001192092898,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false

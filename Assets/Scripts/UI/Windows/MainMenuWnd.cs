@@ -28,6 +28,7 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
     [SerializeField] Button sanctuaryButton;
     [SerializeField] Button guideBookButton;
     [SerializeField] Button settingsButton;
+    [SerializeField] Button storeButton;
     [SerializeField] Button exitButton;
     [SerializeField] Button bugReport;
 
@@ -90,6 +91,7 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
         newGameButton.onClick.RemoveAllListeners();
         sanctuaryButton.onClick.RemoveAllListeners();
         settingsButton.onClick.RemoveAllListeners();
+        storeButton.onClick.RemoveAllListeners();
         exitButton.onClick.RemoveAllListeners();
         bugReport.onClick.RemoveAllListeners();
         guideBookButton.onClick.RemoveAllListeners();
@@ -98,6 +100,7 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
         newGameButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         sanctuaryButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         settingsButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
+        storeButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         exitButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         bugReport.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         guideBookButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
@@ -107,6 +110,7 @@ public class MainMenuWnd : WindowBase, IMainMenuNavigation {
         sanctuaryButton.onClick.AddListener(_sceneLoader.OnLoad_SanctuaryScene);
         guideBookButton.onClick.AddListener(() => _alertWindowsManager.ActivateGuidebookWnd(true));
         settingsButton.onClick.AddListener(() => _alertWindowsManager.ActivateSettingsWnd(true));
+        storeButton.onClick.AddListener(storeWnd.OnOpen);
         exitButton.onClick.AddListener(OnExitButtonClicked);
         bugReport.onClick.AddListener(OpenEmailClientForBugReport);
     }

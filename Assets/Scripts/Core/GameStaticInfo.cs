@@ -276,10 +276,12 @@ public static class GameStaticInfo {
     public const int CHECKER_SKIN_PRICE = 1800;
     public const int BLINKER_SKIN_PRICE = 2700;
     public const int CUPID_SKIN_PRICE = 4000;
+    public const int UNDERWATER_SKIN_PRICE = 4114;
     public const int FAIRYLIGHT_SKIN_PRICE = 4600;
     public const int PIXY_SKIN_PRICE = 4900;
     public const int COROSSION_SKIN_PRICE = 6000;
     public const int SUN_SKIN_PRICE = 6226;
+    public const int GLITTER_SKIN_PRICE = 7232;
     public const int RAINBOW_SKIN_PRICE = 8765;
     public const int COSMO_SKIN_PRICE = 9000;
     public const int SINGULAR_SKIN_PRICE = 11111;
@@ -287,6 +289,7 @@ public static class GameStaticInfo {
     public const int CHAMELEON_SKIN_PRICE = 7337;
     public const int MERCURY_SKIN_PRICE = 12321;
     public const int ASHFLOW_SKIN_PRICE = 5555;
+
 
     public static int GetFreeSkinPrice(Skin skin) =>
         skin switch {
@@ -307,6 +310,8 @@ public static class GameStaticInfo {
             Skin.Chameleon => CHAMELEON_SKIN_PRICE,
             Skin.Mercury => MERCURY_SKIN_PRICE,
             Skin.Ashflow => ASHFLOW_SKIN_PRICE,
+            Skin.Underwater => UNDERWATER_SKIN_PRICE,
+            Skin.Glitter => GLITTER_SKIN_PRICE,
             _ => -1
         } /*/ 100*/;
 

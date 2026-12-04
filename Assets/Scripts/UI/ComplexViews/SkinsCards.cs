@@ -23,6 +23,8 @@ public class SkinsCards {
     public StoreCardView rainbow;
     public StoreCardView sun;
     public StoreCardView invert;
+    public StoreCardView underwater;
+    public StoreCardView glitter;
 
     public static readonly Skin[] ALL_SKINS_ITETATORS = Enum.GetValues(typeof(Skin))
         .Cast<Skin>()
@@ -52,6 +54,8 @@ public class SkinsCards {
         Skin.Porcelain,
         Skin.Rainbow,
         Skin.Sun,
+        Skin.Underwater,
+        Skin.Glitter,
     };
 
     public StoreCardView GetSkinCard(Skin type) =>
@@ -72,6 +76,8 @@ public class SkinsCards {
         Skin.Rainbow => rainbow,
         Skin.Sun => sun,
         Skin.Invert => invert,
+        Skin.Underwater=>underwater,
+        Skin.Glitter=>glitter,
         _ => chameleon
     };
 
@@ -89,57 +95,12 @@ public class SkinsCards {
         else
             Debug.LogWarning("GamePurchase manager Instance is null!");
 
-        zebra.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Zebra);
-            zebra.ShowSelectUI();
-        });
-        singularity.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Singularity);
-            singularity.ShowSelectUI();
-        });
-        blinker.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Blinker);
-            blinker.ShowSelectUI();
-        });
-        checkerboard.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Checkerboard);
-            checkerboard.ShowSelectUI();
-        });
-        corrosion.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Corrosion);
-            corrosion.ShowSelectUI();
-        });
-        cosmo.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Cosmo);
-            cosmo.ShowSelectUI();
-        });
-        cupid.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Cupid);
-            cupid.ShowSelectUI();
-        });
-        fairylights.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Fairylight);
-            fairylights.ShowSelectUI();
-        });
-        pixy.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Pixy);
-            pixy.ShowSelectUI();
-        });
-        porcelain.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Porcelain);
-            porcelain.ShowSelectUI();
-        });
-        rainbow.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Rainbow);
-            rainbow.ShowSelectUI();
-        });
-        sun.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Sun);
-            sun.ShowSelectUI();
-        });
-        invert.BuyOnClick.AddListener(() => {
-            gamePurchaseManager.OnBuy_FreeSkin(Skin.Invert);
-            invert.ShowSelectUI();
-        });
+        foreach(Skin skinType in FREE_SKINS_ITERATORS) {
+            StoreCardView currentCard = GetSkinCard(skinType);
+            currentCard.BuyOnClick.AddListener(() => {
+                gamePurchaseManager.OnBuy_FreeSkin(skinType);
+                currentCard.ShowSelectUI();
+            });
+        }
     }
 }

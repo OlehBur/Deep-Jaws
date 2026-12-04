@@ -25,17 +25,18 @@ public class ShaderTextureBakerWindow : EditorWindow {
 
         EditorGUILayout.Space();
 
-        GUI.enabled = shaderMat != null; 
-        if (GUILayout.Button("Bake Texture", GUILayout.Height(30))) 
+        GUI.enabled = shaderMat != null;
+        if (GUILayout.Button("Bake Texture", GUILayout.Height(30)))
             Bake();
         GUI.enabled = true;
 
-        if (shaderMat == null) 
+        if (shaderMat == null)
             EditorGUILayout.HelpBox("Please assign a Shader Material to start baking.", MessageType.Warning);
     }
 
     private void Bake() {
-        string folderPath = Application.dataPath + "/Textures/Baked/";
+        const string ASSET_BAKED_FOLDER = "/Textures/Baked/";
+        string folderPath = Application.dataPath + ASSET_BAKED_FOLDER;
         if (!Directory.Exists(folderPath)) {
             Directory.CreateDirectory(folderPath);
         }
@@ -44,7 +45,7 @@ public class ShaderTextureBakerWindow : EditorWindow {
         RenderTexture renderTex = new RenderTexture(textureSize.x, textureSize.y, 0, RenderTextureFormat.ARGB32);
         renderTex.Create();
 
-        Graphics.Blit(null, renderTex, shaderMat, 0);
+        Graphics.Blit(null, renderTex, shaderMat, 0); 
 
         Texture2D bakedTexture = new Texture2D(renderTex.width, renderTex.height, TextureFormat.ARGB32, false);
         RenderTexture.active = renderTex;
@@ -57,7 +58,7 @@ public class ShaderTextureBakerWindow : EditorWindow {
         DestroyImmediate(renderTex);
 
         byte[] bytes = bakedTexture.EncodeToPNG();
-        DestroyImmediate(bakedTexture); 
+        DestroyImmediate(bakedTexture);
 
         string finalName = !string.IsNullOrEmpty(textureName) ? textureName : shaderMat.name + "_" + imgCounter++;
         string fullPath = folderPath + finalName + ".png";
@@ -66,6 +67,15 @@ public class ShaderTextureBakerWindow : EditorWindow {
 
         // ctrl + R
         AssetDatabase.Refresh();
+
+        string assetPath = $"Assets{ASSET_BAKED_FOLDER+finalName}.png";
+
+        Object asset = AssetDatabase.LoadAssetAtPath<Object>(assetPath);
+
+        if (asset != null) {
+            Selection.activeObject = asset;      // select
+            EditorGUIUtility.PingObject(asset);  // scroll to
+        }
 
         Debug.Log($"[ShaderBaker] Texture saved to: Assets/Textures/Baked/{finalName}.png");
     }

@@ -11,13 +11,10 @@ public class GPGServicesWnd : WindowBase {
     [SerializeField] Button signInButton;
     [SerializeField] Button achievementsButton;
     [SerializeField] Button leaderboardButton;
-    [SerializeField] Button storeButton;
-    [SerializeField] GameObject storePromotion;
     [SerializeField] Image signInIcon;
     [SerializeField] GameObject kingOfDeepsObj;
     [SerializeField] TextMeshProUGUI kingOfDeepsTxt;
     [SerializeField] Animator kingOfDeepsAnimator;
-    [SerializeField] StoreWnd storeWnd;
 
     [Inject] private readonly IAudioPlayService _audioPlayService;
     [Inject] private readonly UILocalizationInfo _localizationInfo;
@@ -40,7 +37,6 @@ public class GPGServicesWnd : WindowBase {
         signInButton.gameObject.SetActive(false);
         achievementsButton.gameObject.SetActive(false);
         leaderboardButton.gameObject.SetActive(false);
-        storePromotion.SetActive(false);
 #endif
     }
 
@@ -52,17 +48,14 @@ public class GPGServicesWnd : WindowBase {
 #endif
 
     void InitServiceButtonsListeners() {
-        storeButton.onClick.RemoveAllListeners();
         signInButton.onClick.RemoveAllListeners();
         achievementsButton.onClick.RemoveAllListeners();
         leaderboardButton.onClick.RemoveAllListeners();
 
-        storeButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         signInButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         achievementsButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
         leaderboardButton.onClick.AddListener(() => _audioPlayService.PlayVFX(VFX_clip.UI_ButtonClick));
 
-        storeButton.onClick.AddListener(storeWnd.OnOpen);
 #if UNITY_ANDROID
         signInButton.onClick.AddListener(_gpgManager.OnSign);
         achievementsButton.onClick.AddListener(_gpgManager.OnShowAchievements);

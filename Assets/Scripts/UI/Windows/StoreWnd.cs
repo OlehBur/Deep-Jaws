@@ -13,7 +13,7 @@ public class StoreWnd : WindowBase {
     [SerializeField] Button previewSkinsButton;
     [SerializeField] Button exitStoreButton;
 
-    [SerializeField] GameObject storeBackgroundLiveShadows;
+    //[SerializeField] GameObject storeBackgroundLiveShadows;
     [SerializeField] SkinsCards skinsCards;
     [SerializeField] AccountsButtons accountsButtons;
     [SerializeField] SkinsPreviewWnd skinsPreviewWnd;
@@ -59,7 +59,7 @@ public class StoreWnd : WindowBase {
             _gamePurchaseManager.OnUpdateAccountTittles += UpdateAccountSection;
         }
         skinsPreviewWnd.OnChangeStage += SkinsPreviewWndActivationHandler;
-        OnChangeStage += storeBackgroundLiveShadows.SetActive;//auto enable live backgr
+        //OnChangeStage += storeBackgroundLiveShadows.SetActive;//auto enable live backgr
 
         PurchasedSkins ps = _gamePurchaseManager.GetCurrentPurchasedSkins();
         AccountTitles at = _gamePurchaseManager.GetCurrentAccountTitles();
@@ -111,7 +111,7 @@ public class StoreWnd : WindowBase {
         }
         if (skinsPreviewWnd != null)
             skinsPreviewWnd.OnChangeStage -= SkinsPreviewWndActivationHandler;
-        OnChangeStage -= storeBackgroundLiveShadows.SetActive;
+        //OnChangeStage -= storeBackgroundLiveShadows.SetActive;
     }
 
     void SkinsPreviewWndActivationHandler(bool isOpen) => SetActivation(!isOpen);
