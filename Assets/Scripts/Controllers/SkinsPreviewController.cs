@@ -11,21 +11,23 @@ public interface ISkinsPreviewController {
 
 public class SkinsPreviewController : MonoBehaviour, ISkinsPreviewController {
     [SerializeField] SkinnedMeshRenderer chameleon_Seabass;
-    [SerializeField] SkinnedMeshRenderer ashflow_Mackarel;
+    [SerializeField] SkinnedMeshRenderer ashflow_Mackerel;
     [SerializeField] SkinnedMeshRenderer blinker_Lionfish;
     [SerializeField] SkinnedMeshRenderer zebra_Barracuda;
     [SerializeField] SkinnedMeshRenderer mercury_Tuna;
     [SerializeField] SkinnedMeshRenderer checkerboard_Seabass;
-    [SerializeField] SkinnedMeshRenderer corrosion_Mackarel;
+    [SerializeField] SkinnedMeshRenderer corrosion_Mackerel;
     [SerializeField] SkinnedMeshRenderer fairylight_Lionfish;
     [SerializeField] SkinnedMeshRenderer cupid_Barracuda;
     [SerializeField] SkinnedMeshRenderer singularity_Tuna;
     [SerializeField] SkinnedMeshRenderer cosmo_Seabass;
-    [SerializeField] SkinnedMeshRenderer pixy_Mackarel;
+    [SerializeField] SkinnedMeshRenderer pixy_Mackerel;
     [SerializeField] SkinnedMeshRenderer sun_Lionfish;
     [SerializeField] SkinnedMeshRenderer porcelain_Barracuda;
     [SerializeField] SkinnedMeshRenderer rainbow_Tuna;
     [SerializeField] SkinnedMeshRenderer invert_Seabass;
+    [SerializeField] SkinnedMeshRenderer underwater_Mackerel;
+    [SerializeField] SkinnedMeshRenderer glitter_Lionfish;
 
     [Inject] private readonly FishSkinInfo fishSkinManager;
 
@@ -47,20 +49,22 @@ public class SkinsPreviewController : MonoBehaviour, ISkinsPreviewController {
     void InitSkins() {
         fishSkinManager.InitSkin(chameleon_Seabass, Skin.Chameleon, FishLevel.SeaBass);
         fishSkinManager.InitSkin(mercury_Tuna, Skin.Mercury, FishLevel.Tuna);
-        fishSkinManager.InitSkin(ashflow_Mackarel, Skin.Ashflow, FishLevel.Mackerel);
+        fishSkinManager.InitSkin(ashflow_Mackerel, Skin.Ashflow, FishLevel.Mackerel);
         fishSkinManager.InitSkin(zebra_Barracuda, Skin.Zebra, FishLevel.Barracuda);
         fishSkinManager.InitSkin(singularity_Tuna, Skin.Singularity, FishLevel.Tuna);
         fishSkinManager.InitSkin(blinker_Lionfish, Skin.Blinker, FishLevel.Lionfish);
         fishSkinManager.InitSkin(checkerboard_Seabass, Skin.Checkerboard, FishLevel.SeaBass);
-        fishSkinManager.InitSkin(corrosion_Mackarel, Skin.Corrosion, FishLevel.Mackerel);
+        fishSkinManager.InitSkin(corrosion_Mackerel, Skin.Corrosion, FishLevel.Mackerel);
         fishSkinManager.InitSkin(cosmo_Seabass, Skin.Cosmo, FishLevel.SeaBass);
         fishSkinManager.InitSkin(cupid_Barracuda, Skin.Cupid, FishLevel.Barracuda);
         fishSkinManager.InitSkin(fairylight_Lionfish, Skin.Fairylight, FishLevel.Lionfish);
-        fishSkinManager.InitSkin(pixy_Mackarel, Skin.Pixy, FishLevel.Mackerel);
+        fishSkinManager.InitSkin(pixy_Mackerel, Skin.Pixy, FishLevel.Mackerel);
         fishSkinManager.InitSkin(porcelain_Barracuda, Skin.Porcelain, FishLevel.Barracuda);
         fishSkinManager.InitSkin(rainbow_Tuna, Skin.Rainbow, FishLevel.Tuna);
         fishSkinManager.InitSkin(sun_Lionfish, Skin.Sun, FishLevel.Lionfish);
         fishSkinManager.InitSkin(invert_Seabass, Skin.Invert, FishLevel.SeaBass);
+        fishSkinManager.InitSkin(underwater_Mackerel, Skin.Underwater, FishLevel.Mackerel);
+        fishSkinManager.InitSkin(glitter_Lionfish, Skin.Glitter, FishLevel.Lionfish);
     }
 
 
@@ -98,16 +102,16 @@ public class SkinsPreviewController : MonoBehaviour, ISkinsPreviewController {
         Renderer neededRenderer = skin switch {
             Skin.Chameleon => chameleon_Seabass,
             Skin.Mercury => mercury_Tuna,
-            Skin.Ashflow => ashflow_Mackarel,
+            Skin.Ashflow => ashflow_Mackerel,
             Skin.Zebra => zebra_Barracuda,
             Skin.Singularity => singularity_Tuna,
             Skin.Blinker => blinker_Lionfish,
             Skin.Checkerboard => checkerboard_Seabass,
-            Skin.Corrosion => corrosion_Mackarel,
+            Skin.Corrosion => corrosion_Mackerel,
             Skin.Cosmo => cosmo_Seabass,
             Skin.Cupid => cupid_Barracuda,
             Skin.Fairylight => fairylight_Lionfish,
-            Skin.Pixy => pixy_Mackarel,
+            Skin.Pixy => pixy_Mackerel,
             Skin.Porcelain => porcelain_Barracuda,
             Skin.Rainbow => rainbow_Tuna,
             Skin.Sun => sun_Lionfish,

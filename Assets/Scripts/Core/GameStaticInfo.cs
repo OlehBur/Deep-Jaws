@@ -65,7 +65,9 @@ public enum Skin {
     Porcelain,
     Rainbow,
     Sun,
-    Invert
+    Invert,
+    Underwater,
+    Glitter,
 }
 
 public struct PurchasedSkins {

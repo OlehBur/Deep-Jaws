@@ -182,6 +182,9 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
                         node.ActiveFish.CurrentNode = node;
                 }
 
+                if(node.ActiveFish == null)
+                    continue;
+
                 node.ActiveFish.IsActive = true;
                 node.ActiveFish.IsVisible = distSqr <= visibleDistSqr;
             }

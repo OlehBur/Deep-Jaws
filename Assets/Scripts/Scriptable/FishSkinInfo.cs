@@ -32,6 +32,8 @@ public class FishSkinInfo : ScriptableObject {
     [SerializeField] Material rainbow;
     [SerializeField] Material sun;
     [SerializeField] Material invert;
+    [SerializeField] Material underwater;
+    [SerializeField] Material glitter;
 
     private Material runtimeMaterial;
 
@@ -128,6 +130,8 @@ public class FishSkinInfo : ScriptableObject {
             Skin.Rainbow => rainbow,
             Skin.Sun => sun,
             Skin.Invert => invert,
+            Skin.Underwater => underwater,
+            Skin.Glitter => glitter,
             _ => null
         };
 

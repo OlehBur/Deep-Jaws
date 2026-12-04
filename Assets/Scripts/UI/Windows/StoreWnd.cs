@@ -36,6 +36,9 @@ public class StoreWnd : WindowBase {
     private void Awake() {
         accountsButtons.InitDI(_localizationInfo);
         skinsCards.InitDI(_localizationInfo);
+
+        SelectSkinHandler(Skin.Glitter);
+        Debug.LogWarning("StoreWnd Awake: Changed degault skin!");
     }
 
     private void Start() {
