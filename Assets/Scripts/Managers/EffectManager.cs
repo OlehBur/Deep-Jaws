@@ -43,6 +43,7 @@ public class EffectManager : MonoBehaviour {
     [Inject] private readonly IAudioPlayService _audioManager;
     [Inject] private readonly IVFXPoolService _vfxPoolService;
     [Inject] private readonly IGPGManager _gpgManager;
+    [Inject] private readonly IGameTip _gameTip;
 
     private const float X_OFFSET_DOUBLE = .6f;
     private const float X_OFFSET_TRIPLE = 1.2f;
@@ -303,7 +304,7 @@ public class EffectManager : MonoBehaviour {
     }
 
     private Effect CreateSprintEffect() {
-        SprintEffect sprintEffect = new(_vfxPoolService, fishAnim, rotationTransform, fish.DefaultInfo.WhirlLocPos);
+        SprintEffect sprintEffect = new(_vfxPoolService, _gameTip, fishAnim, rotationTransform, fish.DefaultInfo.WhirlLocPos);
 
         if (fish.IsPlayer)
             _audioManager.PlayPlayerSprintAudioSource();

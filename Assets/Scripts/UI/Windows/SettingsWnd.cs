@@ -9,6 +9,7 @@ using VContainer;
 
 
 
+
 public class SettingsWnd : WindowBase, ISettingsController {
     [field: SerializeField] public Toggle BloomTog { get; private set; }
     [field: SerializeField] public Toggle BlurTog { get; private set; }
@@ -18,12 +19,14 @@ public class SettingsWnd : WindowBase, ISettingsController {
     [field: SerializeField] public Slider ShadowDistSl { get; private set; }
     [field: SerializeField] public Slider ShadowFixSl { get; private set; }
     [field: SerializeField] public Slider GameResolutSl { get; private set; }
-    [field: SerializeField] public Slider masterSlider { get; private set; }// Slider for master volume control
-    [field: SerializeField] public Slider musicSlider { get; private set; }// Slider for music volume control
-    [field: SerializeField] public Slider sfxSlider { get; private set; }// Slider for SFX volume control
+    [field: SerializeField] public Slider MasterSlider { get; private set; }// Slider for master volume control
+    [field: SerializeField] public Slider MusicSlider { get; private set; }// Slider for music volume control
+    [field: SerializeField] public Slider SfxSlider { get; private set; }// Slider for SFX volume control
+    [field: SerializeField] public TMP_Dropdown GraphicPresets { get; private set; }
     [field: SerializeField] public TMP_Dropdown ShadowResolution { get; private set; }
     [field: SerializeField] public TMP_Dropdown LanguageDropdown { get; private set; }
     [field: SerializeField] public TMP_Dropdown FramerateDropdown { get; private set; }
+    //brick
 
     public static bool IsAutoHideUI { get; private set; } = true;
     public static event Action OnHudHideChanged;
@@ -34,19 +37,20 @@ public class SettingsWnd : WindowBase, ISettingsController {
 
     private int _previousLocaleIndex = 0;
 
-    public enum Framerate {
-        Max,
-        F30,
-        F60,
-        F120
-    }
-
-
 
     [UnityEngine.Scripting.Preserve]
     // Automatic application of settings when starting the game
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoApplySettingsOnStartup() {
+        StartupApplSettings();
+
+        // upload the localization through a safe background runner
+        GameObject runner = new GameObject("[LocalizationInitializer]");
+        DontDestroyOnLoad(runner);
+        runner.AddComponent<LocalizationStartupRunner>();
+    }
+
+    static void StartupApplSettings() {
         //apply FPS and VSync synchronously (instantly, without waiting)
         SettingsData savedSettings = ProgressSaver.IsSettingsDataExist
                       ? ProgressSaver.LoadSettingsData()
@@ -59,13 +63,8 @@ public class SettingsWnd : WindowBase, ISettingsController {
             ? (int)Screen.currentResolution.refreshRateRatio.value
             : GameStaticInfo.DEFAULT_APP_FPS;
 
-        Application.targetFrameRate =  savedSettings.framerate == 0 ? 
+        Application.targetFrameRate = savedSettings.framerate == 0 ?
             maxFps : savedSettings.framerate;
-
-        // upload the localization through a safe background runner
-        GameObject runner = new GameObject("[LocalizationInitializer]");
-        DontDestroyOnLoad(runner);
-        runner.AddComponent<LocalizationStartupRunner>();
     }
 
     private void Awake() {
@@ -76,9 +75,9 @@ public class SettingsWnd : WindowBase, ISettingsController {
     void Start() {
         SettingsData data = ProgressSaver.LoadSettingsData();
 
-        masterSlider.value = data.volume_master;
-        musicSlider.value = data.volume_music;
-        sfxSlider.value = data.volume_sfx;
+        MasterSlider.value = data.volume_master;
+        MusicSlider.value = data.volume_music;
+        SfxSlider.value = data.volume_sfx;
     }
 
     private void OnDisable() {
@@ -90,18 +89,18 @@ public class SettingsWnd : WindowBase, ISettingsController {
         SettingsData settingsData = ProgressSaver.IsSettingsDataExist ?
             ProgressSaver.LoadSettingsData() : new SettingsData();
 
-        settingsData.volume_master = masterSlider.value;
-        settingsData.volume_music = musicSlider.value;
-        settingsData.volume_sfx = sfxSlider.value;
+        settingsData.volume_master = MasterSlider.value;
+        settingsData.volume_music = MusicSlider.value;
+        settingsData.volume_sfx = SfxSlider.value;
         ProgressSaver.SaveData(settingsData);
     }
 
 
     void InitListeners() {
-        masterSlider.onValueChanged.AddListener(value =>
+        MasterSlider.onValueChanged.AddListener(value =>
            _audioPlayService.MasterVolume = GameStaticInfo.SliderToDB(value, GameStaticInfo.MAX_MASTER_DB));
 
-        musicSlider.onValueChanged.AddListener(value => {
+        MusicSlider.onValueChanged.AddListener(value => {
             _audioPlayService.MusicVolume = GameStaticInfo.SliderToDB(value, GameStaticInfo.MAX_MUSIC_DB);
 #if UNITY_ANDROID 
             if (value == 0f)
@@ -109,7 +108,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
 #endif
         });
 
-        sfxSlider.onValueChanged.AddListener(value =>
+        SfxSlider.onValueChanged.AddListener(value =>
             _audioPlayService.SFXVolume = GameStaticInfo.SliderToDB(value, GameStaticInfo.MAX_SFX_DB));
     }
 
@@ -136,7 +135,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
 
         if (FramerateDropdown != null) {
             InitFramerateOptions();
-            InitFramerateOptions();
+
             int dropdownIndex = _availableFpsValues.IndexOf(savedSettings.framerate);
             if (dropdownIndex < 0)
                 dropdownIndex = 0; //max by def
@@ -145,12 +144,42 @@ public class SettingsWnd : WindowBase, ISettingsController {
             FramerateDropdown.SetValueWithoutNotify(savedSettings.framerate);
             FramerateDropdown.onValueChanged.AddListener(OnFramerateChanged);
         }
+
+        if (GraphicPresets != null) {
+            InitGraphicPresets();
+            GraphicPresets.SetValueWithoutNotify(savedSettings.graphic_preset);
+        }
+
+        if (ShadowResolution != null) {
+            InitShadowResolution();
+            ShadowResolution.SetValueWithoutNotify(savedSettings.shadow_resolution);
+        }
+    }
+
+    private void InitShadowResolution() {
+        List<string> options = new List<string>() {
+            GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_0.ToString(),
+            GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_1.ToString(),
+            GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_2.ToString(),
+            GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_3.ToString(),
+        };
+
+        ShadowResolution.ClearOptions();
+        ShadowResolution.AddOptions(options);
+    }
+
+    private void InitGraphicPresets() {
+        string[] presetsTitles = Enum.GetNames(typeof(GraphicPresetType));
+        List<string> options = new List<string>();
+
+        foreach (string title in presetsTitles)
+            options.Add(title);
+
+        GraphicPresets.ClearOptions();
+        GraphicPresets.AddOptions(options);
     }
 
     private void InitFramerateOptions() {
-        if (FramerateDropdown == null)
-            return;
-
         int screenMaxFps = Screen.currentResolution.refreshRateRatio.value > 0
             ? (int)Screen.currentResolution.refreshRateRatio.value
             : GameStaticInfo.DEFAULT_APP_FPS;
@@ -161,9 +190,9 @@ public class SettingsWnd : WindowBase, ISettingsController {
         _availableFpsValues.Add(0);//max always 8
         options.Add($"Max ({screenMaxFps} Hz)");
 
-        int[] presets = { 30, 60, 90, 120, 144 };
+
         const int HZ_EPS = 2;
-        foreach (int fps in presets) {
+        foreach (int fps in GameStaticInfo.FPS_PRESETS) {
             if (fps <= screenMaxFps + HZ_EPS) {
                 _availableFpsValues.Add(fps);
                 options.Add($"{fps} Hz");

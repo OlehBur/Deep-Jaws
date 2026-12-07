@@ -11,12 +11,13 @@ public interface ISettingsController {
     Slider ShadowDistSl { get; }
     Slider ShadowFixSl { get; }
     Slider GameResolutSl { get; }
-    Slider masterSlider { get; }
-    Slider musicSlider { get; }
-    Slider sfxSlider { get; }
+    Slider MasterSlider { get; }
+    Slider MusicSlider { get; }
+    Slider SfxSlider { get; }
     TMP_Dropdown ShadowResolution { get; }
     TMP_Dropdown LanguageDropdown { get; }
     TMP_Dropdown FramerateDropdown { get; }
+    TMP_Dropdown GraphicPresets { get; }
 
     void SaveAudioData();
 }

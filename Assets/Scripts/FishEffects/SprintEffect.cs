@@ -10,7 +10,7 @@ public class SprintEffect : Effect {
 
     const float SPRINT_SPEED_MULTIPLIER = 1.5f;
 
-    public SprintEffect(IVFXPoolService fishAddComp, FishAnim fishAnim, Transform trailParent, Vector3 trailLocalPos) {
+    public SprintEffect(IVFXPoolService fishAddComp, IGameTip gameTip, FishAnim fishAnim, Transform trailParent, Vector3 trailLocalPos) {
         //this.trailObj = trailObj;
         _vfxPoolService = fishAddComp;
         _trailLocalPos = trailLocalPos;
@@ -18,6 +18,8 @@ public class SprintEffect : Effect {
         _trailParent = trailParent;
 
         Type = FishEffectType.SprintSpeed;
+
+        gameTip.OnVictimTip();
     }
 
     protected override void OnApply() {

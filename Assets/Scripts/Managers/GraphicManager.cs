@@ -25,66 +25,147 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
     public Volume Volume => mainVolume;
 
 
+
     void Start() {
         _defaultLightColor = MainLight.color;
 
         _settingsUI.BloomTog.onValueChanged.AddListener(value => {
-            if (mainVolume.sharedProfile.TryGet(out Bloom bloom))
-                bloom.active = value;
-            SaveGraphicsData();
+            SetBloomActive(value);
             //Debug.LogWarning("Volume bloom trigger");
         });
         _settingsUI.BlurTog.onValueChanged.AddListener(value => {
-            if (mainVolume.sharedProfile.TryGet(out DepthOfField blur))
-                blur.active = value;
-            SaveGraphicsData();
+            SetBlurActive(value);
         });
         _settingsUI.VignetteTog.onValueChanged.AddListener(value => {
-            if (mainVolume.sharedProfile.TryGet(out Vignette vignette))
-                vignette.active = value;
-            SaveGraphicsData();
+            SetVignetteActive(value);
         });
         _settingsUI.ShadowCastTog.onValueChanged.AddListener(value => {
-            MainLight.shadows = value ? LightShadows.Hard : LightShadows.None;
-            SaveGraphicsData();
+            SetCastShadows(value);
         });
         _settingsUI.ShadowDistSl.onValueChanged.AddListener(value => {
-            urpAsset.shadowDistance = value * GameStaticInfo.SETTINGS_SHADOW_DIST_MULTIPLIER;
-            SaveGraphicsData();
+            SetShadowDistance(value);
         });
         _settingsUI.ShadowFixSl.onValueChanged.AddListener(value => {
-            urpAsset.shadowDepthBias = value * GameStaticInfo.SETTINGS_SHADOW_FIX_MULTIPLIER;
-            SaveGraphicsData();
+            SetShadowFix(value);
         });
         _settingsUI.GameResolutSl.onValueChanged.AddListener(value => {
-            urpAsset.renderScale = value;
-            SaveGraphicsData();
+            SetGameResolution(value);
         });
         _settingsUI.ShadowResolution.onValueChanged.AddListener(value => {
-            urpAsset.mainLightShadowmapResolution = value switch {
-                0 => GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_0,
-                1 => GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_1,
-                2 => GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_2,
-                3 => GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_3,
-                _ => GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_0,
-            };
-            SaveGraphicsData();
+            SetShadowResolution(value);
+        });
+        _settingsUI.GraphicPresets.onValueChanged.AddListener(value => {
+            SetGraphicPreset(value);
         });
 
         LoadGraphicsData();
     }
 
+    void SetBloomActive(bool value, bool withSave = true) {
+        if (mainVolume.sharedProfile.TryGet(out Bloom bloom))
+            bloom.active = value;
+        urpAsset.supportsHDR = value;
+
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetBlurActive(bool value, bool withSave = true) {
+        if (mainVolume.sharedProfile.TryGet(out DepthOfField blur))
+            blur.active = value;
+
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetVignetteActive(bool value, bool withSave = true) {
+        if (mainVolume.sharedProfile.TryGet(out Vignette vignette))
+            vignette.active = value;
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetCastShadows(bool value, bool withSave = true) {
+        MainLight.shadows = value ? LightShadows.Hard : LightShadows.None;
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetShadowDistance(float value, bool withSave = true) {
+        urpAsset.shadowDistance = value * GameStaticInfo.SETTINGS_SHADOW_DIST_MULTIPLIER;
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetShadowFix(float value, bool withSave = true) {
+        urpAsset.shadowDepthBias = value * GameStaticInfo.SETTINGS_SHADOW_FIX_MULTIPLIER;
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetGameResolution(float value, bool withSave = true) {
+        urpAsset.renderScale = value;
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetShadowResolution(int value, bool withSave = true) {
+        urpAsset.mainLightShadowmapResolution = GameStaticInfo.GetShadowResolution((ShadowResolutionType)value);
+
+        if (withSave) {
+            SaveGraphicsData();
+            _settingsUI.GraphicPresets.value = (int)GraphicPresetType.Custom;
+        }
+    }
+    void SetGraphicPreset(int value, bool withSave = true) {
+        GraphicPresetType type = (GraphicPresetType)value;
+        
+        if (type != GraphicPresetType.Custom)
+            ApplyGraphicsPreset(GameStaticInfo.GetGraphicPreset(type));
+
+        if (withSave)
+            SaveGraphicsData();
+    }
+
     public void ResetSettingsToDefault() {
-        _settingsUI.BloomTog.isOn = true;
-        _settingsUI.BlurTog.isOn = true;
-        _settingsUI.VignetteTog.isOn = true;
-        _settingsUI.ShadowCastTog.isOn = true;
-        _settingsUI.ShadowDistSl.value = GameStaticInfo.SETTINGS_DEFAULT_SHADOW_DIST;
+        ApplyGraphicsPreset(GameStaticInfo.GetGraphicPreset(GraphicPresetType.Standart));
+        //_settingsUI.BloomTog.isOn = true;
+        //_settingsUI.BlurTog.isOn = true;
+        //_settingsUI.VignetteTog.isOn = true;
+        //_settingsUI.ShadowCastTog.isOn = true;
+        //_settingsUI.ShadowDistSl.value = GameStaticInfo.SETTINGS_SHADOW_DIST_MEDIUM;
         _settingsUI.ShadowFixSl.value = GameStaticInfo.SETTINGS_DEFAULT_SHADOW_FIX;
-        _settingsUI.GameResolutSl.value = GameStaticInfo.SETTINGS_DEFAYLT_GAME_RESOLUTION;
-        _settingsUI.ShadowResolution.value = GameStaticInfo.SETTINGS_DEFAULT_GAME_RESOLUTION_INDEX;
-        _settingsUI.FramerateDropdown.value = (int)SettingsWnd.Framerate.F30;
+        //_settingsUI.GameResolutSl.value = GameStaticInfo.SETTINGS_DEFAYLT_GAME_RESOLUTION;
+        //_settingsUI.ShadowResolution.value = GameStaticInfo.SETTINGS_DEFAULT_GAME_RESOLUTION_INDEX;
+        //_settingsUI.FramerateDropdown.value = GameStaticInfo.DEFAULT_APP_FPS;
         _settingsUI.AutoHideUI_tog.isOn = true;
+    }
+
+    void ApplyGraphicsPreset(GraphicSettingsPreset preset) {
+        _settingsUI.BloomTog.SetIsOnWithoutNotify(preset.Bloom);
+        _settingsUI.BlurTog.SetIsOnWithoutNotify(preset.Blur);
+        _settingsUI.VignetteTog.SetIsOnWithoutNotify(preset.Vignette);
+        _settingsUI.ShadowCastTog.SetIsOnWithoutNotify(preset.Shadow);
+        _settingsUI.ShadowDistSl.SetValueWithoutNotify(preset.ShadowDistance);
+        _settingsUI.GameResolutSl.SetValueWithoutNotify(preset.GameResolut);
+        _settingsUI.ShadowResolution.SetValueWithoutNotify(preset.ShadowResolution);
+
+        SetBloomActive(preset.Bloom, false);
+        SetBlurActive(preset.Blur, false);
+        SetVignetteActive(preset.Vignette, false);
+        SetCastShadows(preset.Shadow, false);
+        SetShadowDistance(preset.ShadowDistance, false);
+        SetGameResolution(preset.GameResolut, false);
+        SetShadowResolution(preset.ShadowResolution, false);
+
+        SaveGraphicsData();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -107,6 +188,7 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
         _settingsUI.ShadowFixSl.value = settingsData.shadow_fixer;// PlayerPrefs.GetFloat(SHADOWFIX_KEY, DEFAULT_SHADOW_FIX);
         _settingsUI.GameResolutSl.value = settingsData.game_resolution;//PlayerPrefs.GetFloat(GAMERESOLUTION_KEY, DEFAYLT_GAME_RESOLUTION);
         _settingsUI.ShadowResolution.value = settingsData.shadow_resolution;//PlayerPrefs.GetInt(SHADOWRESOLUTION_KEY, DEFAULT_GAME_RESOLUTION_INDEX);
+        _settingsUI.GraphicPresets.value = settingsData.graphic_preset;//PlayerPrefs.GetInt(SHADOWRESOLUTION_KEY, DEFAULT_GAME_RESOLUTION_INDEX);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -122,6 +204,7 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
         settingsData.shadow_fixer = _settingsUI.ShadowFixSl.value;
         settingsData.game_resolution = _settingsUI.GameResolutSl.value;
         settingsData.shadow_resolution = _settingsUI.ShadowResolution.value;
+        settingsData.graphic_preset = _settingsUI.GraphicPresets.value;
 
         ProgressSaver.SaveData(settingsData);
     }

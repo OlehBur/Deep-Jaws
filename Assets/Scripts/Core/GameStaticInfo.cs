@@ -86,6 +86,21 @@ public struct PurchasedSkins {
             _ => "---"
         };
 }
+public enum Settings_LocalizationID {
+    English = 0,
+    Ukrainian = 1
+}
+public enum GraphicPresetType {
+    Brick, Low, Standart, High, Max,
+    Custom
+}
+
+public enum ShadowResolutionType {
+    RESOLUTION_256,
+    RESOLUTION_512,
+    RESOLUTION_1024,
+    RESOLUTION_2048,
+}
 
 public static class GameStaticInfo {
     public const int SECONDS_IN_HOUR = 3600;
@@ -96,25 +111,6 @@ public static class GameStaticInfo {
     public const string MAINMENU_SCENE_NAME = "MainMenu";
     public const string LOADING_SCENE_NAME = "LoadScene";
     public const string SANCTUARY_SCENE_NAME = "Sanctuary";
-
-    public const int DEFAULT_SCREEN_FRAMERATE = 60;
-    public const int FRAMERATE_30 = 30;
-    public const int FRAMERATE_60 = 60;
-    public const int FRAMERATE_120 = 120;
-    public const int DEFAULT_APP_FPS = FRAMERATE_30;
-
-    public const float SETTINGS_AUDIO_DEFAULT_VOLUME = 1f;
-    public const float SETTINGS_SHADOW_DIST_MULTIPLIER = 100f;
-    public const float SETTINGS_DEFAULT_SHADOW_DIST = .5f;
-    public const float SETTINGS_DEFAYLT_GAME_RESOLUTION = .75f;
-    public const int SETTINGS_DEFAULT_GAME_RESOLUTION_INDEX = 2;
-    public const float SETTINGS_SHADOW_FIX_MULTIPLIER = 10f;
-    public const float SETTINGS_DEFAULT_SHADOW_FIX = .1f;
-    public const int SETTINGS_SHADOWMAP_RESOLUTION_0 = 256;
-    public const int SETTINGS_SHADOWMAP_RESOLUTION_1 = 512;
-    public const int SETTINGS_SHADOWMAP_RESOLUTION_2 = 1024;
-    public const int SETTINGS_SHADOWMAP_RESOLUTION_3 = 2048;
-    public const int SETTINGS_DEFAULT_LANGUAGE = 0;
 
     //gamemode
     public const int GAMEMODES_COUNT = 3;
@@ -226,6 +222,63 @@ public static class GameStaticInfo {
 
 
     //settings
+    public const int FRAMERATE_30 = 30;
+    public const int FRAMERATE_60 = 60;
+    public const int FRAMERATE_90 = 90;
+    public const int FRAMERATE_120 = 120;
+    public const int FRAMERATE_144 = 144;
+
+    public const float SETTINGS_SHADOW_DIST_MULTIPLIER = 100f;
+    public const float SETTINGS_SHADOW_DIST_MIN = .15f;
+    public const float SETTINGS_SHADOW_DIST_MEDIUM = .5f;
+    public const float SETTINGS_SHADOW_DIST_HIGH = .75f;
+
+    public const float SETTINGS_GAME_RESOLUTION_MIN = .1f;
+    public const float SETTINGS_GAME_RESOLUTION_LOW = .24f;
+    public const float SETTINGS_GAME_RESOLUTION_STANDART = .5f;
+    public const float SETTINGS_GAME_RESOLUTION_HIGH = .75f;
+    public const float SETTINGS_GAME_RESOLUTION_MAX = 1f;
+
+    public const float SETTINGS_SHADOW_FIX_MULTIPLIER = 10f;
+
+    public const int DEFAULT_APP_FPS = FRAMERATE_30;
+    public const float SETTINGS_AUDIO_DEFAULT_VOLUME = 1f;
+    public const int SETTINGS_DEFAULT_GAME_RESOLUTION_INDEX = 2;
+    public const float SETTINGS_DEFAYLT_GAME_RESOLUTION = .75f;
+    public const float SETTINGS_DEFAULT_SHADOW_FIX = .1f;
+    public const int SETTINGS_DEFAULT_LANGUAGE = (int)Settings_LocalizationID.English;
+    public const int SETTINGS_DEFAULT_PRESET = (int)GraphicPresetType.Standart;
+
+    public const int SETTINGS_SHADOWMAP_RESOLUTION_0 = 256;
+    public const int SETTINGS_SHADOWMAP_RESOLUTION_1 = 512;
+    public const int SETTINGS_SHADOWMAP_RESOLUTION_2 = 1024;
+    public const int SETTINGS_SHADOWMAP_RESOLUTION_3 = 2048;
+
+    public static readonly GraphicSettingsPreset BrickGraphicPreset = new GraphicSettingsPreset(
+        bloom: false, blur: false, vignette: false, shadow: false,
+        shadowDistSl: SETTINGS_SHADOW_DIST_MIN, gameResolutSl: SETTINGS_GAME_RESOLUTION_MIN,
+        graphicPresets: (int)GraphicPresetType.Brick, shadowResolution: (int)ShadowResolutionType.RESOLUTION_256
+        );
+    public static readonly GraphicSettingsPreset LowGraphicPreset = new GraphicSettingsPreset(
+        bloom: false, blur: false, vignette: true, shadow: false,
+        shadowDistSl: SETTINGS_SHADOW_DIST_MIN, gameResolutSl: SETTINGS_GAME_RESOLUTION_LOW,
+        graphicPresets: (int)GraphicPresetType.Low, shadowResolution: (int)ShadowResolutionType.RESOLUTION_256
+        );
+    public static readonly GraphicSettingsPreset StandarGraphicPreset = new GraphicSettingsPreset(
+        bloom: false, blur: false, vignette: true, shadow: true,
+        shadowDistSl: SETTINGS_SHADOW_DIST_MIN, gameResolutSl: SETTINGS_GAME_RESOLUTION_STANDART,
+        graphicPresets: (int)GraphicPresetType.Standart, shadowResolution: (int)ShadowResolutionType.RESOLUTION_512
+        );
+    public static readonly GraphicSettingsPreset HighGraphicPreset = new GraphicSettingsPreset(
+        bloom: true, blur: true, vignette: true, shadow: true,
+        shadowDistSl: SETTINGS_SHADOW_DIST_MEDIUM, gameResolutSl: SETTINGS_GAME_RESOLUTION_HIGH,
+        graphicPresets: (int)GraphicPresetType.High, shadowResolution: (int)ShadowResolutionType.RESOLUTION_1024
+        );
+    public static readonly GraphicSettingsPreset MaxGraphicPreset = new GraphicSettingsPreset(
+        bloom: true, blur: true, vignette: true, shadow: true,
+        shadowDistSl: SETTINGS_SHADOW_DIST_HIGH, gameResolutSl: SETTINGS_GAME_RESOLUTION_MAX,
+        graphicPresets: (int)GraphicPresetType.Max, shadowResolution: (int)ShadowResolutionType.RESOLUTION_2048
+        );
     public const string AUDIO_MASTER_VOLUME_PARAM = "MasterVol";
     public const string AUDIO_MUSIC_VOLUME_PARAM = "MusicVol";
     public const string AUDIO_VFX_VOLUME_PARAM = "SFXVol";
@@ -233,16 +286,30 @@ public static class GameStaticInfo {
     public const float MAX_MUSIC_DB = -13f;//-10
     public const float MAX_SFX_DB = -5f;
     public const float MIN_DB = -80f;
-    public enum LocalizationID {
-        English = 0,
-        Ukrainian = 1
-    }
+    public static int[] FPS_PRESETS = { FRAMERATE_30, FRAMERATE_60, FRAMERATE_90, FRAMERATE_120, FRAMERATE_144 };
     public static float SliderToDB(float sliderValue, float maxDB) {
         const float CURVE_FACTOR = .2f; // Adjust this factor to change the curve steepness
         float curvedValue = Mathf.Pow(sliderValue, CURVE_FACTOR);
 
         return Mathf.Lerp(MIN_DB, maxDB, curvedValue);
     }
+    public static GraphicSettingsPreset GetGraphicPreset(GraphicPresetType presetType) =>
+        presetType switch {
+            GraphicPresetType.Brick => BrickGraphicPreset,
+            GraphicPresetType.Low => LowGraphicPreset,
+            GraphicPresetType.Standart => StandarGraphicPreset,
+            GraphicPresetType.High => HighGraphicPreset,
+            GraphicPresetType.Max => MaxGraphicPreset,
+            _ => StandarGraphicPreset,
+        };
+    public static int GetShadowResolution(ShadowResolutionType type) =>
+        type switch {
+            ShadowResolutionType.RESOLUTION_256 => SETTINGS_SHADOWMAP_RESOLUTION_0,
+            ShadowResolutionType.RESOLUTION_512 => SETTINGS_SHADOWMAP_RESOLUTION_1,
+            ShadowResolutionType.RESOLUTION_1024 => SETTINGS_SHADOWMAP_RESOLUTION_2,
+            ShadowResolutionType.RESOLUTION_2048 => SETTINGS_SHADOWMAP_RESOLUTION_3,
+            _ => SETTINGS_SHADOWMAP_RESOLUTION_0,
+        };
 
     //animators
     public static readonly int FISH_ANIMATOR_IDLE_STATE = Animator.StringToHash("Idle");

@@ -2,6 +2,8 @@ using UnityEngine;
 
 
 public enum TipType {
+    ControllMobile,
+    ControllPC,
     Victim,
     Enemy,
     Effects,
@@ -13,7 +15,8 @@ public enum TipType {
 }
 
 public interface IGameTip {
-    void OnDelayedVictimTip();
+    void OnControllTip();
+    void OnVictimTip();
     void OnEnemyTip();
     void OnEffectTip();
     void OnStageTip();
@@ -26,6 +29,8 @@ public interface IGameTip {
 }
 
 public class GameTipsService : MonoBehaviour, IGameTip {
+    [SerializeField] GameObject controllMobileTip;
+    [SerializeField] GameObject controllPCTip;
     [SerializeField] GameObject victimTip;
     [SerializeField] GameObject enemyTip;
     [SerializeField] GameObject effectsTip;
@@ -36,48 +41,57 @@ public class GameTipsService : MonoBehaviour, IGameTip {
     [SerializeField] GameObject deeepCoralBarrierTip;
 
     private const float TIP_TIME_SCALE = .2f;
-    private const float VICTIM_TIP_DELAY = 1f;
-    
+    private const float CONTROLL_TIP_DELAY = 1f;
+
     private WorldData _worldData;
 
 
-    void Awake () {
+    void Awake() {
         _worldData = ProgressSaver.IsWorldDataExist ?
             ProgressSaver.LoadWorldData() : new WorldData();
 
         if (_worldData.IsAllTipsShowed() || IGameModeController.CurrentMode != GameMode.Easy)
             gameObject.SetActive(false);
         else
-            if (!_worldData.isVictimTipShowed)
-            Invoke(nameof(OnDelayedVictimTip), VICTIM_TIP_DELAY);
+            if (!_worldData.isControllTipShowed)
+            Invoke(nameof(OnDelayedControllTip), CONTROLL_TIP_DELAY);
     }
 
-    public void OnDelayedVictimTip() {
-        _worldData.isVictimTipShowed = true;
-        ProgressSaver.SaveData(_worldData);
-
+    public void OnDelayedControllTip() {
         GameManager.ChangeGameTime(TIP_TIME_SCALE);
-        victimTip.SetActive(true);
+        OnControllTip();
     }
 
+    public void OnControllTip() {
+#if !UNITY_STANDALONE_WIN
+        ActivateStage(TipType.ControllMobile, _worldData.isControllTipShowed);
+#else
+        ActivateStage(TipType.ControllPC, _worldData.isControllTipShowed);
+#endif
+    }
+    public void OnVictimTip() => ActivateStage(TipType.Victim, _worldData.isVictimTipShowed);
     public void OnEnemyTip() => ActivateStage(TipType.Enemy, _worldData.isEnemyTipShowed);
     public void OnEffectTip() => ActivateStage(TipType.Effects, _worldData.isEffectTipShowed);
     public void OnStageTip() => ActivateStage(TipType.StageUp, _worldData.isStageTipShowed);
-    public void OnClearCoralTip() => ActivateStage(TipType.ClearCorals, _worldData.isClearCoralsTipShowed, false);
-    public void OnClearSeaweedTip() => ActivateStage(TipType.ClearSeaweed, _worldData.isClearSeaweedShowed, false);
-    public void OnAlgaesBarrierTip() => ActivateStage(TipType.AlgaesBarrier, _worldData.isAlgaesBarrierTipShowed, false);
-    public void OnDeepCoralsBarrierTip() => ActivateStage(TipType.DeepCoralBarrier, _worldData.isDeepCoralBarrierTipShowed, false);
+    public void OnClearCoralTip() => ActivateStage(TipType.ClearCorals, _worldData.isClearCoralsTipShowed/*, false*/);
+    public void OnClearSeaweedTip() => ActivateStage(TipType.ClearSeaweed, _worldData.isClearSeaweedShowed);
+    public void OnAlgaesBarrierTip() => ActivateStage(TipType.AlgaesBarrier, _worldData.isAlgaesBarrierTipShowed);
+    public void OnDeepCoralsBarrierTip() => ActivateStage(TipType.DeepCoralBarrier, _worldData.isDeepCoralBarrierTipShowed);
 
-    void ActivateStage(TipType type, /*bool isSaveDepend = true,*/ bool isShowed, bool isGamemodeDepend = true) {
-        bool condition = /*!isSaveDepend || */(gameObject.activeInHierarchy && !isShowed);
-        condition = condition && (!isGamemodeDepend || IGameModeController.CurrentMode == GameMode.Easy);
+    void ActivateStage(TipType type, bool isShowed/*, bool isGamemodeDepend = true*/) {
+        bool condition = (gameObject.activeInHierarchy && !isShowed);
+        //condition = condition && (!isGamemodeDepend || IGameModeController.CurrentMode == GameMode.Easy);
 
-        if (condition /*worldData.isStageTipShowed*/) {
+        if (condition) {
             _worldData = ProgressSaver.IsWorldDataExist ?//load other prop in case changing by others scripts
                 ProgressSaver.LoadWorldData() : new WorldData();
 
             //worldData set
             switch (type) {
+                case TipType.ControllMobile:
+                case TipType.ControllPC:
+                _worldData.isControllTipShowed = true;
+                break;
                 case TipType.Victim:
                 _worldData.isVictimTipShowed = true;
                 break;
@@ -111,9 +125,10 @@ public class GameTipsService : MonoBehaviour, IGameTip {
         }
     }
 
-
     GameObject GetTip(TipType type) =>
         type switch {
+            TipType.ControllMobile => controllMobileTip,
+            TipType.ControllPC => controllPCTip,
             TipType.Victim => victimTip,
             TipType.Enemy => enemyTip,
             TipType.Effects => effectsTip,
@@ -126,6 +141,8 @@ public class GameTipsService : MonoBehaviour, IGameTip {
         };
 
     public void OnCloseTips() {
+        controllPCTip.SetActive(false);
+        controllMobileTip.SetActive(false);
         victimTip.SetActive(false);
         enemyTip.SetActive(false);
         effectsTip.SetActive(false);
