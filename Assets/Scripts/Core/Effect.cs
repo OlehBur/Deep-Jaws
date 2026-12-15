@@ -11,7 +11,8 @@ public enum FishEffectType {//pos or neg (+/-) is visualize in ui (u) is visuali
     Poison,             //- u w
     Blindness,          //- u
     Bleeding,           //- u w
-    Aggressiveness      //+ u
+    Aggressiveness,     //+ u
+    Calm                //+ u    
 }
 
 

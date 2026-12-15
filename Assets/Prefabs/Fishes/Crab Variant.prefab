@@ -489,7 +489,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fishAnim: {fileID: 0}
-  rotationTransform: {fileID: 7214837483399567855}
   bodyCollider: {fileID: 5694674408033938348}
   fish: {fileID: 8497921627181931671}
 --- !u!114 &1337541968216851565
@@ -510,6 +509,7 @@ MonoBehaviour:
   currentIcon: {fileID: 6496946840296155352}
   poisonIcon: {fileID: 6435554002642514127}
   bleedingIcon: {fileID: 4118420057383479311}
+  calmIcon: {fileID: 0}
   rb: {fileID: 448909511287582052}
   fishSkinnedRenderer: {fileID: 4929558494996736285}
   rotationTransform: {fileID: 7214837483399567855}
@@ -528,7 +528,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoScalerToDef
   defaultScale: {x: 1, y: 0, z: 1}
-  speed: 3
+  speed: 0.5
+  isInvertedScale: 0
 --- !u!1 &8151398936291303775
 GameObject:
   m_ObjectHideFlags: 0

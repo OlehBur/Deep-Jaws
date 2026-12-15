@@ -33,7 +33,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
 
     [Inject] private readonly IAudioPlayService _audioPlayService;
     [Inject] private readonly IGPGManager _gpgManager;
-    private readonly List<int> _availableFpsValues = new List<int>();
+    private readonly List<int> _availableFpsValues = new();
 
     private int _previousLocaleIndex = 0;
 
@@ -45,7 +45,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
         StartupApplSettings();
 
         // upload the localization through a safe background runner
-        GameObject runner = new GameObject("[LocalizationInitializer]");
+        GameObject runner = new("[LocalizationInitializer]");
         DontDestroyOnLoad(runner);
         runner.AddComponent<LocalizationStartupRunner>();
     }
@@ -157,7 +157,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
     }
 
     private void InitShadowResolution() {
-        List<string> options = new List<string>() {
+        List<string> options = new() {
             GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_0.ToString(),
             GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_1.ToString(),
             GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_2.ToString(),
@@ -170,7 +170,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
 
     private void InitGraphicPresets() {
         string[] presetsTitles = Enum.GetNames(typeof(GraphicPresetType));
-        List<string> options = new List<string>();
+        List<string> options = new();
 
         foreach (string title in presetsTitles)
             options.Add(title);
@@ -185,7 +185,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
             : GameStaticInfo.DEFAULT_APP_FPS;
 
         _availableFpsValues.Clear();
-        List<string> options = new List<string>();
+        List<string> options = new();
 
         _availableFpsValues.Add(0);//max always 8
         options.Add($"Max ({screenMaxFps} Hz)");

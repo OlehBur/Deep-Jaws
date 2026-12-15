@@ -7,25 +7,39 @@ using UnityEngine;
 public class AutoScalerToDef : MonoBehaviour {
     const float SCALE_EPSILON = 0.01f; // Threshold to consider the scale as "reached"
 
-    [SerializeField] Vector3 defaultScale = new Vector3(1, 0, 1);
-    [SerializeField] float speed = 3f;
+    [SerializeField] Vector3 defaultScale = Vector3.one;
+    [SerializeField] float speed = .3f;
+    [SerializeField] bool isInvertedScale = false;
 
 
 
     public void OnEnable() {
-        defaultScale = /*transform.localScale*/Vector3.one;
-        transform.localScale = Vector3.zero;
+        if (isInvertedScale)
+            transform.localScale = defaultScale;
+        else
+            transform.localScale = Vector3.zero;
     }
 
     void Update() {
-        transform.localScale = Vector3.Lerp(transform.localScale, defaultScale, speed * DJTime.DeltaTime);
+        if (isInvertedScale) {
+            transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, DJTime.DeltaTime / speed);
 
-        if (V3Eq(defaultScale, transform.localScale))
-            enabled = false; // Disable this script when the scale reaches the default scale
+            if (V3Eq(Vector3.zero, transform.localScale))
+                enabled = false;
+        }
+        else {
+            transform.localScale = Vector3.Lerp(transform.localScale, defaultScale, DJTime.DeltaTime / speed);
+
+            if (V3Eq(defaultScale, transform.localScale))
+                enabled = false; // Disable this script when the scale reaches the default scale
+        }
     }
 
     private void OnDisable() {
-        transform.localScale = defaultScale;
+        if (isInvertedScale)
+            transform.localScale = Vector3.zero;
+        else
+            transform.localScale = defaultScale;
     }
 
     bool V3Eq(Vector3 v1, Vector3 v2) {

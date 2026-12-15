@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 using VContainer;
@@ -41,7 +42,8 @@ public class AudioPlayManager : MonoBehaviour, IAudioPlayService {
     [Inject] private readonly AudioClipsInfo _clipsInfo;
     [Inject] private readonly AudioMixer _audioMixer;
     [Inject] private readonly ISceneLoader _sceneLoader;
-    [Inject] IAudioSettingsLoader _audioSettingsLoader;
+    [Inject] private readonly IAudioSettingsLoader _audioSettingsLoader;
+    private Coroutine _playerFadeAudioCoroutine;
 
     public Music_clip CurrentMusicClip { get; private set; }
     public float MusicSourceVolume {
@@ -60,6 +62,11 @@ public class AudioPlayManager : MonoBehaviour, IAudioPlayService {
             PlayerAudioSource.volume = value;
         }
     }
+
+    private const float MIN_PLAYER_VOLUME = 0.01f;
+    private const float PLAYER_VOLUME_FADE_SPEED = 2f;
+
+
 
     void Start() {
         LoadVolumeSettings();
@@ -151,11 +158,30 @@ public class AudioPlayManager : MonoBehaviour, IAudioPlayService {
             MusicAudioSource.Play();
         }
     }
-    public void StopPlayerSprintAudioSource() =>
-        PlayerAudioSource.Stop();
+    public void StopPlayerSprintAudioSource() {
+        if (_playerFadeAudioCoroutine != null)
+            StopCoroutine(_playerFadeAudioCoroutine);
 
-    public void PlayPlayerSprintAudioSource() =>
-        PlayerAudioSource.Play();
+        PlayerAudioSource.Stop();
+        PlayerSourceVolume = 0f;
+    }
+
+    public void StopPlayerSprintAudioSourceAnim() {
+        if (_playerFadeAudioCoroutine != null)
+            StopCoroutine(_playerFadeAudioCoroutine);
+
+        _playerFadeAudioCoroutine = StartCoroutine(PlayerFadeStopAudioSource());
+    }
+
+    public void PlayPlayerSprintAudioSource() {
+        if (_playerFadeAudioCoroutine != null)
+            StopCoroutine(_playerFadeAudioCoroutine);
+
+        if (!PlayerAudioSource.isPlaying)
+            PlayerAudioSource.Play();
+
+        PlayerSourceVolume = 1f;
+    }
 
     public float MasterVolume {
         get {
@@ -187,6 +213,24 @@ public class AudioPlayManager : MonoBehaviour, IAudioPlayService {
         }
     }
 
+    public void SetPlayerSourceVolumeByVelocity(float velocity) {
+        if (velocity > 0f)//if fish is moving and has speed effects - inc vol
+            PlayerSourceVolume = Mathf.Lerp(PlayerSourceVolume, 1f, DJTime.FixedDeltaTime * PLAYER_VOLUME_FADE_SPEED);
+        else
+            PlayerSourceVolume = Mathf.Lerp(PlayerSourceVolume, 0, DJTime.FixedDeltaTime * PLAYER_VOLUME_FADE_SPEED);
 
+        if (PlayerSourceVolume > MIN_PLAYER_VOLUME && !PlayerAudioSource.isPlaying)//in case other sprint effect still run
+            PlayerAudioSource.Play();
+    }
+
+    private IEnumerator PlayerFadeStopAudioSource() {
+        while (PlayerSourceVolume > MIN_PLAYER_VOLUME) {
+            PlayerSourceVolume = Mathf.Lerp(PlayerSourceVolume, 0, DJTime.FixedDeltaTime * PLAYER_VOLUME_FADE_SPEED);
+
+            yield return null;
+        }
+
+        StopPlayerSprintAudioSource();
+    }
 
 }

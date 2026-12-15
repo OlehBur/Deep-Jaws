@@ -21,6 +21,7 @@ public class EffectManager : MonoBehaviour {
     [SerializeField] GameObject currentIcon;
     [SerializeField] GameObject poisonIcon;
     [SerializeField] GameObject bleedingIcon;
+    [SerializeField] GameObject calmIcon;
 
     [Header("Depend Components")]
     [SerializeField] Rigidbody rb;
@@ -35,9 +36,7 @@ public class EffectManager : MonoBehaviour {
     // cache all effect types for iteration
     public static readonly FishEffectType[] AllEffectTypes = (FishEffectType[])Enum.GetValues(typeof(FishEffectType));
 
-    private Queue<Effect> _effectQueue = new();
-    private bool _hasSpeedEffects = false;    //fixed update optimization
-    private Vector3 _prevPos;
+    private readonly Queue<Effect> _effectQueue = new();
 
     //via resolver
     [Inject] private readonly IAudioPlayService _audioManager;
@@ -49,11 +48,8 @@ public class EffectManager : MonoBehaviour {
     private const float X_OFFSET_TRIPLE = 1.2f;
     private const float X_OFFSET_QUADRUPLE = 1.8f;
     private const float X_OFFSET_QUINTUPLE = 2.4f;
-    //private const float X_OFFSET_SEXTUPLE = 1.8f;
+    private const float X_OFFSET_SEXTUPLE = 3f;
     //private const float Y_OFFSET = 2f;
-
-    private const float MIN_VOLUME = 0.01f;
-    private const float VOLUME_FADE_SPEED = 4f;
 
 
 
@@ -148,8 +144,8 @@ public class EffectManager : MonoBehaviour {
     public static bool IsNegativeEffect(FishEffectType type) =>
         type == FishEffectType.Stun || type == FishEffectType.Poison || type == FishEffectType.Blindness || type == FishEffectType.Bleeding;
 
-    public void SetEffectInQueue(FishEffectType type, float duration) =>
-        _effectQueue.Enqueue(InitNewEffect(type));
+    //public void SetEffectInQueue(FishEffectType type, float duration) =>
+    //    _effectQueue.Enqueue(InitNewEffect(type));
 
     public void ApplyEffect(FishEffectType type, float duration) {
         if (ActiveEffects.TryGetValue(type, out Effect existing) && existing != null && existing.Enabled) {
@@ -182,8 +178,6 @@ public class EffectManager : MonoBehaviour {
 
             newEffect.OnEffeñtExpire += RemoveEffect;
 
-            // upd flag for FixedUpdate
-            UpdateSpeedEffectsFlag();
             CheckAchievements();
 
             OnEffectChanges?.Invoke(type, true);
@@ -192,22 +186,19 @@ public class EffectManager : MonoBehaviour {
 
     public void RemoveEffect(FishEffectType type) {
         UpdateIconVisualization();
-        UpdateSpeedEffectsFlag(); // upd flag
         OnEffectChanges?.Invoke(type, false);
     }
 
-    public void SetAllWorldIconsActive(bool active) {
-        shieldIcon.SetActive(active);
-        stunIcon.SetActive(active);
-        currentIcon.SetActive(active);
-        poisonIcon.SetActive(active);
-        bleedingIcon.SetActive(active);
-    }
-
-    //optimization for FixedUpdate
-    private void UpdateSpeedEffectsFlag() {
-        _hasSpeedEffects = IsEffectActive(FishEffectType.SprintSpeed) ||
-                         IsEffectActive(FishEffectType.CurrentSpeed);
+    public void DeactivateAllWorldIcons() {
+        foreach (FishEffectType type in AllEffectTypes)
+            if (IsVisibleEffect(type, isUi: false))
+                SetWorldIconActive(type, false, 0f);
+        //shieldIcon.SetActive(false);
+        //stunIcon.SetActive(false);
+        //currentIcon.SetActive(false);
+        //poisonIcon.SetActive(false);
+        //bleedingIcon.SetActive(active);
+        //calmIcon.SetActive(active);
     }
 
     private void CheckAchievements() {
@@ -226,7 +217,7 @@ public class EffectManager : MonoBehaviour {
         float[] XOffsets = GetIconOffsets(visibleEffectsCnt);
 
         // deactivate all world icons 
-        SetAllWorldIconsActive(false);
+        DeactivateAllWorldIcons();
 
         //only needed icons activation and positioning
         int index = 0;
@@ -245,6 +236,7 @@ public class EffectManager : MonoBehaviour {
             3 => new float[3] { -X_OFFSET_TRIPLE, 0, X_OFFSET_TRIPLE },
             4 => new float[4] { -X_OFFSET_QUADRUPLE, -X_OFFSET_DOUBLE, X_OFFSET_DOUBLE, X_OFFSET_QUADRUPLE },
             5 => new float[5] { -X_OFFSET_QUINTUPLE, -X_OFFSET_TRIPLE, 0, X_OFFSET_TRIPLE, X_OFFSET_QUINTUPLE },
+            6 => new float[6] { -X_OFFSET_SEXTUPLE, -X_OFFSET_QUADRUPLE, -X_OFFSET_DOUBLE, X_OFFSET_DOUBLE, X_OFFSET_QUADRUPLE, X_OFFSET_SEXTUPLE },
             _ => new float[1] { 0f }
         };
     }
@@ -256,6 +248,7 @@ public class EffectManager : MonoBehaviour {
             FishEffectType.CurrentSpeed => currentIcon,
             FishEffectType.Poison => poisonIcon,
             FishEffectType.Bleeding => bleedingIcon,
+            FishEffectType.Calm => calmIcon,
             _ => null
         };
 
@@ -266,83 +259,40 @@ public class EffectManager : MonoBehaviour {
         }
     }
     Effect InitNewEffect(FishEffectType type) {
-        return type switch {
-            FishEffectType.Shield => CreateShieldEffect(),
-            FishEffectType.CurrentSpeed => CreateCurrentEffect(),
-            FishEffectType.Stun => new StunEffect(rb),
-            FishEffectType.StunInitiator => new StunInitiatorEffet(_gpgManager),
-            FishEffectType.SprintSpeed => CreateSprintEffect(),
-            FishEffectType.FreezeTime => CreateFreezeTimeEffect(),
-            FishEffectType.Poison => CreatePoisonEffect(),
-            FishEffectType.Blindness => new BlindnessEffect(),
-            FishEffectType.Bleeding => new BleedingEffect(_vfxPoolService),
-            FishEffectType.Aggressiveness => new AggressivenessEffect(this, _vfxPoolService),
-            _ => null
-        };
-    }
-
-    private Effect CreateShieldEffect() {
-        if (!fish.DefaultInfo.IsHaveShield)
-            return null;
-
-        ShieldEffect shieldEffect = new(_audioManager,
-            _vfxPoolService,
-            rotationTransform,
-            fish.DefaultInfo.ShieldLocPos,
-            fish.DefaultInfo.ShieldVisualScale);
-
-        return shieldEffect;
-    }
-
-    private Effect CreateCurrentEffect() {
-        CurrentEffect speedEffect = new(_vfxPoolService, rotationTransform, fish.DefaultInfo.WhirlLocPos);
-
-        if (fish.IsPlayer)//not null only for player
-            _audioManager.PlayPlayerSprintAudioSource();
-
-        return speedEffect;
-    }
-
-    private Effect CreateSprintEffect() {
-        SprintEffect sprintEffect = new(_vfxPoolService, _gameTip, fishAnim, rotationTransform, fish.DefaultInfo.WhirlLocPos);
-
-        if (fish.IsPlayer)
-            _audioManager.PlayPlayerSprintAudioSource();
-
-        return sprintEffect;
-    }
-
-    private Effect CreateFreezeTimeEffect() {
-        if (!fish.IsPlayer)
-            return null;
-
-        StopTimeEffect stopTimeEffect = new(fishSkinnedRenderer, fishAnim.FishAnimator);
-        return stopTimeEffect;
-    }
-
-    private Effect CreatePoisonEffect() {
-        if (fish.Level == FishLevel.Cuttlefish || fish.Level == FishLevel.Pufferfish)
-            return null;
-
-        PoisonEffect poisonEffect = new();
-        return poisonEffect;
-    }
-
-    private void FixedUpdate() {
-        if (!fish.IsPlayer || (!_hasSpeedEffects && _audioManager.PlayerSourceVolume == 0f))
-            return;
-
-        float velocity = (_prevPos - rb.position).magnitude / DJTime.FixedDeltaTime;
-        _prevPos = rb.position;
-
-        if (velocity > 0f && _hasSpeedEffects)//if fish is moving and has speed effects - inc vol
-            _audioManager.PlayerSourceVolume = Mathf.Lerp(_audioManager.PlayerSourceVolume, 1f, DJTime.FixedDeltaTime * VOLUME_FADE_SPEED);
+        if (IsValidConditionForEffect(type))
+            return type switch {
+                FishEffectType.Shield => new ShieldEffect(_audioManager, _vfxPoolService, rotationTransform, fish.DefaultInfo.ShieldLocPos, fish.DefaultInfo.ShieldVisualScale),
+                FishEffectType.CurrentSpeed => new CurrentEffect(_vfxPoolService, _audioManager, rotationTransform, fish.DefaultInfo.WhirlLocPos),
+                FishEffectType.Stun => new StunEffect(rb),
+                FishEffectType.StunInitiator => new StunInitiatorEffet(_gpgManager),
+                FishEffectType.SprintSpeed => new SprintEffect(_vfxPoolService, _audioManager, _gameTip, fishAnim, rotationTransform, fish.DefaultInfo.WhirlLocPos),
+                FishEffectType.FreezeTime => new StopTimeEffect(fishSkinnedRenderer, fishAnim.FishAnimator),
+                FishEffectType.Poison => new PoisonEffect(),
+                FishEffectType.Blindness => new BlindnessEffect(),
+                FishEffectType.Bleeding => new BleedingEffect(_vfxPoolService),
+                FishEffectType.Aggressiveness => new AggressivenessEffect(this, _vfxPoolService),
+                FishEffectType.Calm => new CalmEffect(),
+                _ => null
+            };
         else
-            _audioManager.PlayerSourceVolume = Mathf.Lerp(_audioManager.PlayerSourceVolume, 0, DJTime.FixedDeltaTime * VOLUME_FADE_SPEED);
+            return null;
+    }
 
-        // dis audiosource if it dont need
-        if (_audioManager.PlayerSourceVolume < MIN_VOLUME && !_hasSpeedEffects)
-            _audioManager.StopPlayerSprintAudioSource();
+    bool IsValidConditionForEffect(FishEffectType type) {
+        return type switch {
+            FishEffectType.Shield => fish.DefaultInfo.IsHaveShield,
+            FishEffectType.CurrentSpeed => true,
+            FishEffectType.Stun => true,
+            FishEffectType.StunInitiator => true,
+            FishEffectType.SprintSpeed => true,
+            FishEffectType.FreezeTime => fish.IsPlayer,
+            FishEffectType.Poison => fish.Level != FishLevel.Cuttlefish && fish.Level != FishLevel.Pufferfish,
+            FishEffectType.Blindness => true,
+            FishEffectType.Bleeding => true,
+            FishEffectType.Aggressiveness => true,
+            FishEffectType.Calm => fish.Level != FishLevel.Cuttlefish && fish.Level != FishLevel.Pufferfish,
+            _ => false
+        };
     }
 
     // safe cleanup
@@ -359,10 +309,9 @@ public class EffectManager : MonoBehaviour {
             if (IsEffectActive(type)) {
                 ActiveEffects[type].OnEffeñtExpire -= RemoveEffect;
                 ActiveEffects[type].DeactivateEffect();
-                //ActiveEffects[type].Enabled = false;
             }
 
         ActiveEffects.Clear();
-        SetAllWorldIconsActive(false);
+        DeactivateAllWorldIcons();
     }
 }

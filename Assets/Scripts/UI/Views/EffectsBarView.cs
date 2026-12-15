@@ -10,73 +10,86 @@ public class EffectsBarView : MonoBehaviour {
     [Inject] private readonly IPlayerFishPoolService _playerFishPoolService;
 
     public static readonly Vector2[] iconsPositionsMultipliers1 = new Vector2[1] {
-        new Vector2(.5f, .7f)
+        new(.5f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers2 = new Vector2[2]{
-        new Vector2(.38f,.7f),
-        new Vector2(.62f,.7f)
+        new(.38f,.7f),
+        new(.62f,.7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers3 = new Vector2[3] {
-        new Vector2(.26f, .7f),
-        new Vector2(.5f, .7f),
-        new Vector2(.74f, .7f)
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers4 = new Vector2[4] {
-        new Vector2(.14f, .7f),
-        new Vector2(.38f, .7f),
-        new Vector2(.62f, .7f),
-        new Vector2(.86f, .7f)
+        new(.14f, .7f),
+        new(.38f, .7f),
+        new(.62f, .7f),
+        new(.86f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers5 = new Vector2[5] {
-        new Vector2(.02f, .7f),
-        new Vector2(.26f, .7f),
-        new Vector2(.5f, .7f),
-        new Vector2(.74f, .7f),
-        new Vector2(.98f, .7f)
+        new(.02f, .7f),
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f),
+        new(.98f, .7f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers6 = new Vector2[6] {
-        new Vector2(.02f, .7f),
-        new Vector2(.26f, .7f),
-        new Vector2(.5f, .7f),
-        new Vector2(.74f, .7f),
-        new Vector2(.98f, .7f),
+        new(.02f, .7f),
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f),
+        new(.98f, .7f),
 
-        new Vector2(.5f, .2f)
+        new(.5f, .2f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers7 = new Vector2[7] {
-        new Vector2(.02f, .7f),
-        new Vector2(.26f, .7f),
-        new Vector2(.5f, .7f),
-        new Vector2(.74f, .7f),
-        new Vector2(.98f, .7f),
+        new(.02f, .7f),
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f),
+        new(.98f, .7f),
 
-        new Vector2(.38f,.2f),
-        new Vector2(.62f,.2f)
+        new(.38f,.2f),
+        new(.62f,.2f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers8 = new Vector2[8] {
-        new Vector2(.02f, .7f),
-        new Vector2(.26f, .7f),
-        new Vector2(.5f, .7f),
-        new Vector2(.74f, .7f),
-        new Vector2(.98f, .7f),
+        new(.02f, .7f),
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f),
+        new(.98f, .7f),
 
-        new Vector2(.26f, .2f),
-        new Vector2(.5f, .2f),
-        new Vector2(.74f, .2f)
+        new(.26f, .2f),
+        new(.5f, .2f),
+        new(.74f, .2f)
     };
     public static readonly Vector2[] iconsPositionsMultipliers9 = new Vector2[9] {
-        new Vector2(.02f, .7f),
-        new Vector2(.26f, .7f),
-        new Vector2(.5f, .7f),
-        new Vector2(.74f, .7f),
-        new Vector2(.98f, .7f),
+        new(.02f, .7f),
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f),
+        new(.98f, .7f),
 
-        new Vector2(.14f, .2f),
-        new Vector2(.38f, .2f),
-        new Vector2(.62f, .2f),
-        new Vector2(.86f, .2f)
+        new(.14f, .2f),
+        new(.38f, .2f),
+        new(.62f, .2f),
+        new(.86f, .2f)
     };
-    public static readonly Vector2[][] iconsPositionsMultipliers = new Vector2[9][] {
+    public static readonly Vector2[] iconsPositionsMultipliers10 = new Vector2[10] {
+        new(.02f, .7f),
+        new(.26f, .7f),
+        new(.5f, .7f),
+        new(.74f, .7f),
+        new(.98f, .7f),
+
+        new(.02f, .2f),
+        new(.26f, .2f),
+        new(.5f, .2f),
+        new(.74f, .2f),
+        new(.98f, .2f)
+    };
+    public static readonly Vector2[][] iconsPositionsMultipliers = new Vector2[10][] {
         iconsPositionsMultipliers1,
         iconsPositionsMultipliers2,
         iconsPositionsMultipliers3,
@@ -85,10 +98,11 @@ public class EffectsBarView : MonoBehaviour {
         iconsPositionsMultipliers6,
         iconsPositionsMultipliers7,
         iconsPositionsMultipliers8,
-        iconsPositionsMultipliers9
+        iconsPositionsMultipliers9,
+        iconsPositionsMultipliers10
     };
 
-    private readonly Dictionary<FishEffectType, RectTransform> _effectsSlotsMatch = new Dictionary<FishEffectType, RectTransform> { };
+    private readonly Dictionary<FishEffectType, RectTransform> _effectsSlotsMatch = new();
 
     private EffectManager _playerEffectManager;
 
@@ -103,6 +117,7 @@ public class EffectsBarView : MonoBehaviour {
         _effectsSlotsMatch[FishEffectType.Blindness] = effectsBar.blindnessIcon;
         _effectsSlotsMatch[FishEffectType.Bleeding] = effectsBar.bleedingIcon;
         _effectsSlotsMatch[FishEffectType.Aggressiveness] = effectsBar.aggressIcon;
+        _effectsSlotsMatch[FishEffectType.Calm] = effectsBar.calmIcon;
 
         _playerFishPoolService.OnPlayerRespawn += PlayerReConnect;
     }
@@ -141,8 +156,7 @@ public class EffectsBarView : MonoBehaviour {
     void DisactivateWorldIcons() {
         //Debug.LogWarning("Fish Prefab: Init icons parent in Effect Manager");
         _playerEffectManager.IconsParentObj.SetActive(false);
-
-        _playerEffectManager.SetAllWorldIconsActive(false);
+        _playerEffectManager.DeactivateAllWorldIcons();
     }
 
     /// <summary>
@@ -156,7 +170,7 @@ public class EffectsBarView : MonoBehaviour {
 
             //Debug.Log($"{effectType}: {progress}");
             effectsBar.SetIconProgress(effectType, progress);
-            effectsBar.SetActivateIcon(effectType, progress != 0/*effect.Enabled*/);
+            effectsBar.SetActivateIcon(effectType, progress != 0);
         }
     }
 
@@ -190,7 +204,7 @@ public class EffectsBarView : MonoBehaviour {
 
                 //Debug.Log($"effects:{effectsCnt - 1}, pos:{effectIconInd}, curr: {currType}");
 
-                Vector2 newPos = new Vector2(
+                Vector2 newPos = new(
                     iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].x * effectsBar.iconsParent.rect.width,
                     iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].y * effectsBar.iconsParent.rect.height);
                 //Debug.LogWarning(iconsPositionsMultipliers[effectsCnt - 1][effectIconInd].x + " "

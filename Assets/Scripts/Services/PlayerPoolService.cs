@@ -139,7 +139,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
     }
 
     void EnableAutoScalerComponent(GameObject toPrefab) {
-        AutoScalerToDef autoScaler = toPrefab.GetComponent<AutoScalerToDef>();
+        toPrefab.TryGetComponent(out AutoScalerToDef autoScaler);
 
         if (autoScaler == null) {
             Debug.LogWarning("prefab havent AutoScaler component: " + toPrefab.name);
@@ -194,8 +194,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         int newPlayerIndex = targetPlayerLvl - 1;
         GameObject playerPrefab = _playerPool[newPlayerIndex];
         coords.y = GameStaticInfo.FISH_SPAWN_HEINGT;
-        playerPrefab.transform.position = coords;
-        playerPrefab.transform.rotation = rotation;
+        playerPrefab.transform.SetPositionAndRotation(coords, rotation);
         playerPrefab.transform.SetParent(_fishPoolParent, true);
 
         FishStatsController playerFishBuffer = _playerPoolComp[newPlayerIndex];
@@ -207,10 +206,10 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
             _enemyDetector.transform.localPosition = Vector3.zero;
         }
 
-        EffectManager playerEffectManager = playerPrefab?.GetComponent<EffectManager>();
+        //EffectManager playerEffectManager = playerPrefab?.GetComponent<EffectManager>();
         if (isDie) {//apply shield effect after every player death
 
-            playerEffectManager.SetEffectInQueue(FishEffectType.Shield, GameStaticInfo.PLAYER_INIT_SHIELD_DURATION);
+            //playerEffectManager.SetEffectInQueue(FishEffectType.Shield, GameStaticInfo.PLAYER_INIT_SHIELD_DURATION);
 #if UNITY_ANDROID 
             _gpgManager.OnTriggerAchievement(GPGSIds.achievement_here_we_go_again);
 #endif

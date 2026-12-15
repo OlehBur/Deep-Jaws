@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 
@@ -16,6 +15,7 @@ public class EffectsBarWrapper {
     public RectTransform blindnessIcon;
     public RectTransform bleedingIcon;
     public RectTransform aggressIcon;
+    public RectTransform calmIcon;
 
     public Image shieldIconImg;
     public Image stunIconImg;
@@ -26,14 +26,15 @@ public class EffectsBarWrapper {
     public Image blindnessIconImg;
     public Image bleedingIconImg;
     public Image aggressIconImg;
+    public Image calmIconImg;
 
     private RectTransform[] _rectTransforms = null;
     private Image[] _iconImages = null;
-    private bool _isRectTransformInitialized => _rectTransforms != null && _rectTransforms.Length > 0;
-    private bool _isIconImagesInitialized => _iconImages != null && _iconImages.Length > 0;
+    private bool IsRectTransformInitialized => _rectTransforms != null && _rectTransforms.Length > 0;
+    private bool IsIconImagesInitialized => _iconImages != null && _iconImages.Length > 0;
 
     public RectTransform GetIconRectTransform(FishEffectType type) {
-        if (!_isRectTransformInitialized)
+        if (!IsRectTransformInitialized)
             InitArrays();
 
         int i = (int)type;
@@ -49,7 +50,7 @@ public class EffectsBarWrapper {
     }
 
     public Image GetIconImgFiller(FishEffectType type) {
-        if (!_isIconImagesInitialized)
+        if (!IsIconImagesInitialized)
             InitArrays();
 
         int i = (int)type;
@@ -71,7 +72,7 @@ public class EffectsBarWrapper {
         GetIconRectTransform(type).gameObject.SetActive(isActivate);
 
     public void DisableAllEffectIcons() {
-        if (!_isRectTransformInitialized)
+        if (!IsRectTransformInitialized)
             InitArrays();
 
         for (int i = 0; i < _rectTransforms.Length; i++)
@@ -79,7 +80,7 @@ public class EffectsBarWrapper {
     }
 
     public void ResetEffectsProgress() {
-        if (!_isIconImagesInitialized)
+        if (!IsIconImagesInitialized)
             InitArrays();
 
         for (int i = 0; i < _iconImages.Length; i++)
@@ -109,6 +110,7 @@ public class EffectsBarWrapper {
         _rectTransforms[(int)FishEffectType.Blindness] = blindnessIcon;
         _rectTransforms[(int)FishEffectType.Bleeding] = bleedingIcon;
         _rectTransforms[(int)FishEffectType.Aggressiveness] = aggressIcon;
+        _rectTransforms[(int)FishEffectType.Calm] = calmIcon;
 
 
         _iconImages = new Image[GameStaticInfo.MAX_EFFECTS_CNT];
@@ -132,5 +134,6 @@ public class EffectsBarWrapper {
         _iconImages[(int)FishEffectType.Blindness] = blindnessIconImg;
         _iconImages[(int)FishEffectType.Bleeding] = bleedingIconImg;
         _iconImages[(int)FishEffectType.Aggressiveness] = aggressIconImg;
+        _iconImages[(int)FishEffectType.Calm] = calmIconImg;
     }
 }
