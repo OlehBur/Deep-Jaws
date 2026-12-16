@@ -2,8 +2,8 @@
 
 public class StunInitiatorEffet : Effect {
     private int _collidedObjCnt = 0;
-    private Collider[] _collideObjects = new Collider[15];
-    
+
+    private readonly Collider[] _collideObjects = new Collider[15];    
     private readonly IGPGManager _gpgManager;
     private readonly ISpawnOrchestrator _spawnOrchestrator;
 

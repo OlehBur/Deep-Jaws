@@ -36,11 +36,15 @@ public abstract class Effect {
         Duration = duration;
         LeftTime = duration;
 
+        targetFish.OnFishDie += TargetFishDieHandler;
         //if (type == FishEffectType.FreezeTime)
         //    Debug.Log(LeftTime);
 
         OnApply();
     }
+
+    private void TargetFishDieHandler(UnityEngine.GameObject _, FishLevel __) =>
+        DeactivateEffect();
 
     public virtual void UpdateTimer() {
         if (DJTime.TimeScale == 0f)//in pause menu effect must be freezed

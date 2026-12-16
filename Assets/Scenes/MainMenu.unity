@@ -7228,6 +7228,10 @@ PrefabInstance:
       propertyPath: m_StringReference.m_TableReference.m_TableCollectionName
       value: GUID:d1c910bf1704d614881e3ad746199016
       objectReference: {fileID: 0}
+    - target: {fileID: 5463379602674097542, guid: 3c0c2d681c4e3e1418892c607d9d1246, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6205262696098588321, guid: 3c0c2d681c4e3e1418892c607d9d1246, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -24728,27 +24732,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 370.5
+      value: -400
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 320
+      value: -300
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_LocalPosition.x
@@ -24784,7 +24788,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3137495175207834869, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -24802,9 +24806,9 @@ PrefabInstance:
       propertyPath: m_Name
       value: LoayaltyReward Wnd
       objectReference: {fileID: 0}
-    - target: {fileID: 6137139177760874927, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
+    - target: {fileID: 3486400766762504145, guid: b9db0a9eee6b5f54ea72a99e6405c1cd, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

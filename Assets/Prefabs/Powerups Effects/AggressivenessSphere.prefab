@@ -124,7 +124,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::EffectArea
   <EffectType>k__BackingField: 8
-  <Duration>k__BackingField: 35
+  <Duration>k__BackingField: 50
   <Collider>k__BackingField: {fileID: 3399686266185932161}
 --- !u!114 &3383182453910249109
 MonoBehaviour:
@@ -150,3 +150,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a8b6629888d70b4680d06e0daf78cdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameAssembly::AutoScalerToDef
+  defaultScale: {x: 1, y: 1, z: 1}
+  speed: 0.3
+  isInvertedScale: 0

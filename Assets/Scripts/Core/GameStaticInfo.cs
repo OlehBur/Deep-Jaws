@@ -38,7 +38,7 @@ public struct AccountTitles {
     public string PremiumPrice;
     public string SupportDevPrice;
 
-    public string GetPrice(AccountPurchase ap) =>
+    public readonly string GetPrice(AccountPurchase ap) =>
     ap switch {
         AccountPurchase.SupportDev => SupportDevPrice,
         AccountPurchase.Premium => PremiumPrice,
@@ -78,7 +78,7 @@ public struct PurchasedSkins {
     public string ChameleonPrice;
     public string AshflowPrice;
 
-    public string GetPrice(Skin s) =>
+    public readonly string GetPrice(Skin s) =>
         s switch {
             Skin.Chameleon => ChameleonPrice,
             Skin.Mercury => MercuryPrice,
@@ -119,14 +119,14 @@ public static class GameStaticInfo {
     public const float HARD_MODE_SHELLS_MULTIPLIER = 1.5f;
     public const int MAX_DAILY_REVIVALS = 10;
     public const int AUTO_RESPAWN_TIME = 5;
-    public static readonly Color EASY_GM_COLOR = new Color(0.7058824f, 1f, 0.5411765f, 1f);
-    public static readonly Color MEDIUM_GM_COLOR = new Color(0.8207547f, 0.5232103f, 0f, 1f);
-    public static readonly Color HARD_GM_COLOR = new Color(0.6698113f, 0.09033603f, 0f, 1f);
-    public static readonly Color LIGHT_DEFAULT_COLOR = new Color(1f, 0.8671192f, 0.504717f, 1f);
-    public static readonly Color LIGHT_MEDIUM_COLOR = new Color(0.4544322f, 0.4999117f, 0.8679245f, 1f);
-    public static readonly Color LIGHT_HARD_COLOR = new Color(0f, 0f, 0f, 1f);
-    public static readonly Color FAILED_SIGN_IN_COLOR = new Color(1f, 0.4764151f, 0.4863637f, 1f);
-    public static readonly Color SUCCESS_SIGN_IN_COLOR = new Color(0.678066f, 1f, 0.5707547f, 1f);
+    public static readonly Color EASY_GM_COLOR = new(0.7058824f, 1f, 0.5411765f, 1f);
+    public static readonly Color MEDIUM_GM_COLOR = new(0.8207547f, 0.5232103f, 0f, 1f);
+    public static readonly Color HARD_GM_COLOR = new(0.6698113f, 0.09033603f, 0f, 1f);
+    public static readonly Color LIGHT_DEFAULT_COLOR = new(1f, 0.8671192f, 0.504717f, 1f);
+    public static readonly Color LIGHT_MEDIUM_COLOR = new(0.4544322f, 0.4999117f, 0.8679245f, 1f);
+    public static readonly Color LIGHT_HARD_COLOR = new(0f, 0f, 0f, 1f);
+    public static readonly Color FAILED_SIGN_IN_COLOR = new(1f, 0.4764151f, 0.4863637f, 1f);
+    public static readonly Color SUCCESS_SIGN_IN_COLOR = new(0.678066f, 1f, 0.5707547f, 1f);
 
     //ui
     public static int MAX_EFFECTS_CNT = Enum.GetValues(typeof(FishEffectType)).Length - 2; // max effects count that can be displayed in the UI
@@ -138,6 +138,7 @@ public static class GameStaticInfo {
     //pools
     public const float HORIZONTAL_SPAWN_MAX_OFFSET = 6f;
     public const float FISH_SPAWN_HEINGT = 1.78f;
+    public static readonly Vector3 PLAYER_INIT_SPAWN_POS = new(2.41f, FISH_SPAWN_HEINGT, 2.83f);
     public const int PUFFERFISH_SPAWN_COUNT = 30;
     public const int CUTTLEFISH_SPAWN_COUNT = 45;
     public const int DARTFISH_SPAWN_COUNT = 54;
@@ -157,7 +158,7 @@ public static class GameStaticInfo {
     public const int HEAL_PARTICLES_POOL_MAX_CNT = 3;
     public const int SPRINT_PARTICLES_POOL_MAX_CNT = 2;
     public const int BLEEDING_PARTICLES_POOL_MAX_CNT = 5;
-    public const int AGGRESSIVENESS_PARTICLES_POOL_MAX_CNT = 2;
+    public const int AGGRESSIVENESS_PARTICLES_POOL_MAX_CNT = 4;
 
     //fish
     public const FishLevel PLAYER_INIT_LVL = FishLevel.SeaBass; // initial level of the player fish
@@ -247,34 +248,34 @@ public static class GameStaticInfo {
     public const float SETTINGS_DEFAYLT_GAME_RESOLUTION = .75f;
     public const float SETTINGS_DEFAULT_SHADOW_FIX = .1f;
     public const int SETTINGS_DEFAULT_LANGUAGE = (int)Settings_LocalizationID.English;
-    public const int SETTINGS_DEFAULT_PRESET = (int)GraphicPresetType.Standart;
+    public const int SETTINGS_DEFAULT_PRESET = (int)GraphicPresetType.High;
 
     public const int SETTINGS_SHADOWMAP_RESOLUTION_0 = 256;
     public const int SETTINGS_SHADOWMAP_RESOLUTION_1 = 512;
     public const int SETTINGS_SHADOWMAP_RESOLUTION_2 = 1024;
     public const int SETTINGS_SHADOWMAP_RESOLUTION_3 = 2048;
 
-    public static readonly GraphicSettingsPreset BrickGraphicPreset = new GraphicSettingsPreset(
+    public static readonly GraphicSettingsPreset BrickGraphicPreset = new(
         bloom: false, blur: false, vignette: false, shadow: false,
         shadowDistSl: SETTINGS_SHADOW_DIST_MIN, gameResolutSl: SETTINGS_GAME_RESOLUTION_MIN,
         graphicPresets: (int)GraphicPresetType.Brick, shadowResolution: (int)ShadowResolutionType.RESOLUTION_256
         );
-    public static readonly GraphicSettingsPreset LowGraphicPreset = new GraphicSettingsPreset(
+    public static readonly GraphicSettingsPreset LowGraphicPreset = new(
         bloom: false, blur: false, vignette: true, shadow: false,
         shadowDistSl: SETTINGS_SHADOW_DIST_MIN, gameResolutSl: SETTINGS_GAME_RESOLUTION_LOW,
         graphicPresets: (int)GraphicPresetType.Low, shadowResolution: (int)ShadowResolutionType.RESOLUTION_256
         );
-    public static readonly GraphicSettingsPreset StandarGraphicPreset = new GraphicSettingsPreset(
+    public static readonly GraphicSettingsPreset StandarGraphicPreset = new(
         bloom: false, blur: false, vignette: true, shadow: true,
         shadowDistSl: SETTINGS_SHADOW_DIST_MIN, gameResolutSl: SETTINGS_GAME_RESOLUTION_STANDART,
         graphicPresets: (int)GraphicPresetType.Standart, shadowResolution: (int)ShadowResolutionType.RESOLUTION_512
         );
-    public static readonly GraphicSettingsPreset HighGraphicPreset = new GraphicSettingsPreset(
+    public static readonly GraphicSettingsPreset HighGraphicPreset = new(
         bloom: true, blur: true, vignette: true, shadow: true,
         shadowDistSl: SETTINGS_SHADOW_DIST_MEDIUM, gameResolutSl: SETTINGS_GAME_RESOLUTION_HIGH,
         graphicPresets: (int)GraphicPresetType.High, shadowResolution: (int)ShadowResolutionType.RESOLUTION_1024
         );
-    public static readonly GraphicSettingsPreset MaxGraphicPreset = new GraphicSettingsPreset(
+    public static readonly GraphicSettingsPreset MaxGraphicPreset = new(
         bloom: true, blur: true, vignette: true, shadow: true,
         shadowDistSl: SETTINGS_SHADOW_DIST_HIGH, gameResolutSl: SETTINGS_GAME_RESOLUTION_MAX,
         graphicPresets: (int)GraphicPresetType.Max, shadowResolution: (int)ShadowResolutionType.RESOLUTION_2048
@@ -399,7 +400,7 @@ public static class GameStaticInfo {
     public static Vector2 WorldToNormalizeScreenPos(Vector3 pos, Camera targetCamera = null) {
         Camera cam = targetCamera != null ? targetCamera : Camera.main;
         Vector3 viewportPos = cam.WorldToViewportPoint(pos);
-        return new Vector2(viewportPos.x, viewportPos.y);
+        return new(viewportPos.x, viewportPos.y);
     }
 
     public static bool Approximately(Color a, Color b, float tolerance = 0.01f) {

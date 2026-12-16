@@ -16,20 +16,9 @@ public class FishPrefabsInfo : ScriptableObject {
     [field: SerializeField] public GameObject TigerShark { get; private set; }
     [field: SerializeField] public GameObject WhiteShark { get; private set; }
     [field: SerializeField] public GameObject EnemyDetector { get; private set; }
+    [field: SerializeField] public GameObject Swimbait { get; private set; }
 
-    //[field: SerializeField] public Fish PufferfishComp { get; }
-    //[field: SerializeField] public Fish CuttlefishComp { get; }
-    //[field: SerializeField] public Fish DartfishComp { get; }
-    //[field: SerializeField] public Fish CrabComp { get; }
-    //[field: SerializeField] public Fish SeaBassComp { get; }
-    //[field: SerializeField] public Fish MackerelComp { get; }
-    //[field: SerializeField] public Fish MorayComp { get; }
-    //[field: SerializeField] public Fish LionfishComp { get; }
-    //[field: SerializeField] public Fish BarracudaComp { get; }
-    //[field: SerializeField] public Fish TunaComp { get; }
-    //[field: SerializeField] public Fish HammerSharkComp { get; }
-    //[field: SerializeField] public Fish TigerSharkComp { get; }
-    //[field: SerializeField] public Fish WhiteSharkComp { get; }
+
 
     public GameObject GetFishPrefabByType(FishLevel type) {
         return type switch {
@@ -49,23 +38,4 @@ public class FishPrefabsInfo : ScriptableObject {
             _ => null
         };
     }
-
-    //public Fish GetFishComponentByType(FishLevel type) {
-    //    return type switch {
-    //        FishLevel.Dartfish => DartfishComp,
-    //        FishLevel.Crab => CrabComp,
-    //        FishLevel.SeaBass => SeaBassComp,
-    //        FishLevel.Mackerel => MackerelComp,
-    //        FishLevel.Moray => MorayComp,
-    //        FishLevel.Lionfish => LionfishComp,
-    //        FishLevel.Barracuda => BarracudaComp,
-    //        FishLevel.Tuna => TunaComp,
-    //        FishLevel.HammerShark => HammerSharkComp,
-    //        FishLevel.TigerShark => TigerSharkComp,
-    //        FishLevel.WhiteShark => WhiteSharkComp,
-    //        FishLevel.Cuttlefish => CuttlefishComp,
-    //        FishLevel.Pufferfish => PufferfishComp,
-    //        _ => null
-    //    };
-    //}
 }

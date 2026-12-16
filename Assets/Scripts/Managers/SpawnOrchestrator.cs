@@ -7,9 +7,11 @@ using VContainer;
 
 public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     [Inject] private readonly IVFXPoolService _vfxPoolManager;
+    [Inject] private readonly IAudioPlayService _audioPlayService;
     [Inject] private readonly IPlayerFishPoolService _playerSpawnService;
     [Inject] private readonly IEnemyFishPoolService _enemyPoolService;
     [Inject] private readonly IPermamentFishPoolService _permamentFishPoolService;
+    [Inject] private readonly ISwimbaitPoolService _swimbaitPoolService;
     [Inject] private readonly IGPGManager _gpgManager;
 
     [SerializeField] Transform fishPoolParent;
@@ -18,9 +20,8 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     [SerializeField] Transform sharkSpawnPointsParent;
     [SerializeField] Transform pufferSpawnPointsParent;
     [SerializeField] Transform cuttleSpawnPointsParent;
-    [SerializeField] GameObject enemyDetectorPrefab;
 
-    private List<FishWorldData> _worldNodes = new();
+    private readonly List<FishWorldData> _worldNodes = new();
     private float _simulationTimer = 0f;
     private const float SIMULATION_INTERVAL = 0.2f;
 
@@ -31,6 +32,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
         _playerSpawnService.Init(fishPoolParent);
         _permamentFishPoolService.Init(fishPoolParent);
         _enemyPoolService.Init(fishPoolParent);
+        _swimbaitPoolService.Init(fishPoolParent);
         _enemyPoolService.SetSpawnPoints(weakFishSpawnPointsParent, strongFishSpawnPointsParent, sharkSpawnPointsParent);
         _permamentFishPoolService.SetSpawnPoints(weakFishSpawnPointsParent, strongFishSpawnPointsParent, sharkSpawnPointsParent, pufferSpawnPointsParent, cuttleSpawnPointsParent);
 
@@ -54,7 +56,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     }
 
     private void Update() {
-        _simulationTimer += Time.deltaTime;
+        _simulationTimer += DJTime.DeltaTime;
         if (_simulationTimer >= SIMULATION_INTERVAL) {
             _simulationTimer = 0f;
             UpdateWorldSimulation();
@@ -70,7 +72,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
                 Level = lvl,
                 IsPermanent = false,
                 Position = _enemyPoolService.GetRandSpawnPosition(lvl, true),
-                Progress = UnityEngine.Random.value,
+                Progress = Random.value,
                 IsAlive = true
             });
         }
@@ -152,6 +154,8 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
         if (_playerSpawnService.PlayerCurrentFish == null)
             return;
 
+        _swimbaitPoolService.UpdatePool(SIMULATION_INTERVAL);
+
         Vector3 playerPos = _playerSpawnService.PlayerCurrentFish.Rb.position;
         float activeDistSqr = GameStaticInfo.PLAYER_MAX_DISTANCE_ACTIVITY * GameStaticInfo.PLAYER_MAX_DISTANCE_ACTIVITY;
         float visibleDistSqr = GameStaticInfo.PLAYER_MAX_DISTANCE_VIEW * GameStaticInfo.PLAYER_MAX_DISTANCE_VIEW;
@@ -182,7 +186,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
                         node.ActiveFish.CurrentNode = node;
                 }
 
-                if(node.ActiveFish == null)
+                if (node.ActiveFish == null)
                     continue;
 
                 node.ActiveFish.IsActive = true;
@@ -206,6 +210,8 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
 
         _vfxPoolManager.ActivateObjectFromPool(bubbleType, fishPoolParent,
             playerFish.transform.localPosition, Vector3.one, Quaternion.identity);
+        
+        _audioPlayService.PlayVFX(VFX_clip.Respawn);
     }
 
     void EnemyFishSpawnDeadParticles(FishStatsController currentFish) {

@@ -27,17 +27,16 @@ public interface IVFXPoolService {
 
 public class VFXPoolService : IInitializable, IVFXPoolService {
     [Inject]
-    public VFXPoolService(VFX_PrefabsInfo vfxPrefabsInfo,  IPlayerFishPoolService playerPoolService, IObjectResolver resolver) {
+    public VFXPoolService(VFX_PrefabsInfo vfxPrefabsInfo, IObjectResolver resolver) {
         _additionalComponentsInfo = vfxPrefabsInfo;
         _resolver = resolver;
     }
 
-    private bool _isPoolsInitialized = false;
-    private IObjectResolver _resolver;
-    private Transform _fishAddCompPoolParent;
-
+    private readonly IObjectResolver _resolver;
     private readonly VFX_PrefabsInfo _additionalComponentsInfo;
 
+    private bool _isPoolsInitialized = false;
+    private Transform _fishAddCompPoolParent;
     private BubbleShieldWrapper[] _shieldsPool;
     private GameObject[] _sprintLinePool;
     private GameObject[] _whirlLinePool;
@@ -85,14 +84,16 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
 
     void InitPool(ref BubbleShieldWrapper[] pool, GameObject prefab, int count) {
         pool = new BubbleShieldWrapper[count];
-
+#pragma warning disable IDE0017
         for (int i = 0; i < count; i++) {
             pool[i] = new();
+
             pool[i].obj = _resolver.Instantiate(prefab, _fishAddCompPoolParent);
             pool[i].obj.SetActive(false);
             pool[i].collider = pool[i].obj.GetComponent<CapsuleCollider>();
             pool[i].visualTransform = pool[i].obj.transform.GetChild(0);
         }
+#pragma warning restore IDE0017
     }
 
     public GameObject ActivateObjectFromPool(FishVFX type, Transform parent, Vector3 localPositon, Vector3 localScale, Quaternion locRotation) {
@@ -167,7 +168,6 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
     }
 
     void GetInactiveObjectFromPool(GameObject[] pool, out GameObject obj) {
-        obj = null;
         for (int i = 0; i < pool.Length; i++) {
             if (!pool[i].activeInHierarchy) {
                 obj = pool[i];
@@ -182,7 +182,6 @@ public class VFXPoolService : IInitializable, IVFXPoolService {
     }
 
     void GetInactiveShieldFromPool(BubbleShieldWrapper[] pool, out BubbleShieldWrapper obj) {
-        obj = null;
         for (int i = 0; i < pool.Length; i++) {
             if (!pool[i].obj.activeInHierarchy) {
                 obj = pool[i];

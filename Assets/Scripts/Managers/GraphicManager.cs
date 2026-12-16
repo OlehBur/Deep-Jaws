@@ -126,7 +126,7 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
     }
     void SetGraphicPreset(int value, bool withSave = true) {
         GraphicPresetType type = (GraphicPresetType)value;
-        
+
         if (type != GraphicPresetType.Custom)
             ApplyGraphicsPreset(GameStaticInfo.GetGraphicPreset(type));
 
@@ -173,22 +173,42 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
         SettingsData settingsData = ProgressSaver.IsSettingsDataExist ?
             ProgressSaver.LoadSettingsData() : new SettingsData();
 
-        _settingsUI.BloomTog.isOn = settingsData.bloom;//(PlayerPrefs.GetInt(BLOOM_KEY, 1) == 1) ? true : false;
-        _settingsUI.BloomTog.onValueChanged.Invoke(_settingsUI.BloomTog.isOn);
+        _settingsUI.BloomTog.SetIsOnWithoutNotify(settingsData.bloom);
+        _settingsUI.BlurTog.SetIsOnWithoutNotify(settingsData.blur);
+        _settingsUI.VignetteTog.SetIsOnWithoutNotify(settingsData.vignette);
+        _settingsUI.ShadowCastTog.SetIsOnWithoutNotify(settingsData.shadow_casting);
 
-        _settingsUI.BlurTog.isOn = settingsData.blur;
-        _settingsUI.BlurTog.onValueChanged.Invoke(_settingsUI.BlurTog.isOn);
-        _settingsUI.VignetteTog.isOn = settingsData.vignette;//(PlayerPrefs.GetInt(VIGNETTE_KEY, 1) == 1) ? true : false;
-        _settingsUI.VignetteTog.onValueChanged.Invoke(_settingsUI.VignetteTog.isOn);
+        _settingsUI.ShadowDistSl.SetValueWithoutNotify(settingsData.shadow_distance);
+        _settingsUI.ShadowFixSl.SetValueWithoutNotify(settingsData.shadow_fixer);
+        _settingsUI.GameResolutSl.SetValueWithoutNotify(settingsData.game_resolution);
+        _settingsUI.ShadowResolution.SetValueWithoutNotify(settingsData.shadow_resolution);
 
-        _settingsUI.ShadowCastTog.isOn = settingsData.shadow_casting;// (PlayerPrefs.GetInt(SHADOWCAST_KEY, 1) == 1) ? true : false;
-        _settingsUI.ShadowCastTog.onValueChanged.Invoke(_settingsUI.ShadowCastTog.isOn);
+        SetBloomActive(settingsData.bloom, false);
+        SetBlurActive(settingsData.blur, false);
+        SetVignetteActive(settingsData.vignette, false);
+        SetCastShadows(settingsData.shadow_casting, false);
+        SetShadowDistance(settingsData.shadow_distance, false);
+        SetShadowFix(settingsData.shadow_fixer, false);
+        SetGameResolution(settingsData.game_resolution, false);
+        SetShadowResolution(settingsData.shadow_resolution, false);
 
-        _settingsUI.ShadowDistSl.value = settingsData.shadow_distance;//PlayerPrefs.GetFloat(SHADOWDIST_KEY, DEFAULT_SHADOW_DIST);
-        _settingsUI.ShadowFixSl.value = settingsData.shadow_fixer;// PlayerPrefs.GetFloat(SHADOWFIX_KEY, DEFAULT_SHADOW_FIX);
-        _settingsUI.GameResolutSl.value = settingsData.game_resolution;//PlayerPrefs.GetFloat(GAMERESOLUTION_KEY, DEFAYLT_GAME_RESOLUTION);
-        _settingsUI.ShadowResolution.value = settingsData.shadow_resolution;//PlayerPrefs.GetInt(SHADOWRESOLUTION_KEY, DEFAULT_GAME_RESOLUTION_INDEX);
-        _settingsUI.GraphicPresets.value = settingsData.graphic_preset;//PlayerPrefs.GetInt(SHADOWRESOLUTION_KEY, DEFAULT_GAME_RESOLUTION_INDEX);
+        _settingsUI.GraphicPresets.SetValueWithoutNotify(settingsData.graphic_preset);
+        //    _settingsUI.BloomTog.isOn = settingsData.bloom;//(PlayerPrefs.GetInt(BLOOM_KEY, 1) == 1) ? true : false;
+        //    _settingsUI.BloomTog.onValueChanged.Invoke(_settingsUI.BloomTog.isOn);
+
+        //    _settingsUI.BlurTog.isOn = settingsData.blur;
+        //    _settingsUI.BlurTog.onValueChanged.Invoke(_settingsUI.BlurTog.isOn);
+        //    _settingsUI.VignetteTog.isOn = settingsData.vignette;//(PlayerPrefs.GetInt(VIGNETTE_KEY, 1) == 1) ? true : false;
+        //    _settingsUI.VignetteTog.onValueChanged.Invoke(_settingsUI.VignetteTog.isOn);
+
+        //    _settingsUI.ShadowCastTog.isOn = settingsData.shadow_casting;// (PlayerPrefs.GetInt(SHADOWCAST_KEY, 1) == 1) ? true : false;
+        //    _settingsUI.ShadowCastTog.onValueChanged.Invoke(_settingsUI.ShadowCastTog.isOn);
+
+        //    _settingsUI.ShadowDistSl.value = settingsData.shadow_distance;//PlayerPrefs.GetFloat(SHADOWDIST_KEY, DEFAULT_SHADOW_DIST);
+        //    _settingsUI.ShadowFixSl.value = settingsData.shadow_fixer;// PlayerPrefs.GetFloat(SHADOWFIX_KEY, DEFAULT_SHADOW_FIX);
+        //    _settingsUI.GameResolutSl.value = settingsData.game_resolution;//PlayerPrefs.GetFloat(GAMERESOLUTION_KEY, DEFAYLT_GAME_RESOLUTION);
+        //    _settingsUI.ShadowResolution.value = settingsData.shadow_resolution;//PlayerPrefs.GetInt(SHADOWRESOLUTION_KEY, DEFAULT_GAME_RESOLUTION_INDEX);
+        //    _settingsUI.GraphicPresets.value = settingsData.graphic_preset;//PlayerPrefs.GetInt(SHADOWRESOLUTION_KEY, DEFAULT_GAME_RESOLUTION_INDEX);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

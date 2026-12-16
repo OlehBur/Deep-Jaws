@@ -27,7 +27,7 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
     private const string OWNED_PRODUCT = "Owned";
     private const string ERROR_PRICE = "---";
 
-    private static readonly DateTime ASHFLOW_DISCOUNT_END_DATE = new DateTime(2026, 8, 14, 1, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime ASHFLOW_DISCOUNT_END_DATE = new(2026, 8, 14, 1, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime DATE_NOW = DateTime.UtcNow;
     private static readonly bool IS_ASHFLOW_ON_SALE = DATE_NOW <= ASHFLOW_DISCOUNT_END_DATE;
 
@@ -62,7 +62,7 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
             await _StoreController.Connect();
             //Debug.Log("IAP v5: Connected to the store. Retrieving products...");
 
-            List<ProductDefinition> initialProductsToFetch = new List<ProductDefinition>
+            List<ProductDefinition> initialProductsToFetch = new()
             {
                 new(PREMIUM_PRODUCT_ID, ProductType.NonConsumable),
                 new(NOADD_PRODUCT_ID, ProductType.NonConsumable),
@@ -90,7 +90,7 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
             Debug.Log("IAP v5: Manual restore purchases requested...");
             _StoreController.FetchPurchases();
         }
-        else 
+        else
             Debug.LogWarning("IAP v5: Cannot restore, store controller is null.");
     }
 
@@ -191,7 +191,7 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
     //    Debug.Log(disableAds ? "ADVERTISEMENTS ARE DISABLED FOR THIS SESSION" : "ADVERTISEMENT ACTIVE");
 
     public AccountTitles GetCurrentAccountTitles() {
-        AccountTitles at = new AccountTitles();
+        AccountTitles at = new();
 
         if (ProgressSaver.IsAccountDataExist) {
             AccountData currentData = ProgressSaver.LoadAccountData();
@@ -218,7 +218,7 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
     }
 
     public PurchasedSkins GetCurrentPurchasedSkins() {
-        PurchasedSkins ps = new PurchasedSkins();
+        PurchasedSkins ps = new();
 
         if (ProgressSaver.IsAccountDataExist) {
             AccountData data = ProgressSaver.LoadAccountData();
@@ -237,8 +237,8 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
         if (ps.Ashflow)
             ps.AshflowPrice = OWNED_PRODUCT;
         else if (IS_ASHFLOW_ON_SALE && _StoreController != null) {
-            string oldPrice = GetProductLocalPrice(ASHFLOW_PRODUCT_ID);          
-            string newPrice = GetProductLocalPrice(ASHFLOW_DISCOUNT_PRODUCT_ID); 
+            string oldPrice = GetProductLocalPrice(ASHFLOW_PRODUCT_ID);
+            string newPrice = GetProductLocalPrice(ASHFLOW_DISCOUNT_PRODUCT_ID);
 
             ps.AshflowPrice = $"<s><color=#A0A0A0>{oldPrice}</color></s> {newPrice}";
         }
@@ -386,6 +386,15 @@ public class GamePurchaseManager : MonoBehaviour, IGamePurchaseManager {
             break;
             case Skin.Singularity:
             data.hasSingularity = true;
+            break;
+            case Skin.Underwater:
+            data.hasUnderWater = true;
+            break;
+            case Skin.Glitter:
+            data.hasGlitter = true;
+            break;
+            default:
+            Debug.LogWarning($"Not implemented OnBuy_FreeSkin for {skin}");
             break;
         }
 

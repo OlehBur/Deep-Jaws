@@ -12,7 +12,6 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
     private Vector3 _playerPos;
     private Quaternion _playerRot;
     private float _playerProg;
-    private Vector3 _playerInitSpawnPos;
     private GameObject _enemyDetector;
 
     private readonly FishSkinInfo _fishSkinManager;
@@ -37,9 +36,6 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         _fishSkinManager = fishSkinManager;
         _adsManager = adsManager;
         _gpgManager = gpgManager;
-
-        _playerInitSpawnPos = Vector3.up * GameStaticInfo.FISH_SPAWN_HEINGT;//in center map
-                                                                            //InitPlayerPool(fishPrefabs, fishPoolParent, audioManager, fishAdditionalCompManager, fishSkinManager);
 
 #if !UNITY_STANDALONE_WIN
         _adsManager.OnDeadRespawn += PlayerRespawnHandler;
@@ -178,7 +174,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         if (_savedWorldData != null) //continue
             PlayerCurrentFish = SpawnPlayerFish(_savedWorldData.playerPosition, _savedWorldData.playerRotation, true, (int)_savedWorldData.playerLevel, _savedWorldData.playerProgress);
         else//new game
-            PlayerCurrentFish = SpawnPlayerFish(_playerInitSpawnPos, Quaternion.identity, false);
+            PlayerCurrentFish = SpawnPlayerFish(GameStaticInfo.PLAYER_INIT_SPAWN_POS, Quaternion.identity, false);
 
         IsInitialSpawnCompleted = true;
 
@@ -233,7 +229,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
             if (isDie) {//player are die
                 --playerLevel;
                 playerLevel = Math.Max((int)GameStaticInfo.PLAYER_INIT_LVL, playerLevel);
-                _playerPos = _playerInitSpawnPos;
+                _playerPos = GameStaticInfo.PLAYER_INIT_SPAWN_POS;
                 _playerRot = Quaternion.identity;
             }
             else  //lvl up

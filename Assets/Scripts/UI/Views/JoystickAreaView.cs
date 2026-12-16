@@ -65,9 +65,9 @@ public class JoystickAreaView : MonoBehaviour, IPointerDownHandler, IDragHandler
 
         JoyAxis.Axis = clamped / maxRadius;
 
-        if (JoyAxis.isReset) {
+        if (JoyAxis.IsReset) {
             eventData.pointerDrag = null;
-            JoyAxis.isReset = false;
+            JoyAxis.IsReset = false;
         }
 
         //Debug.Log($"Drag pos: {JoyAxis.Axis}");
@@ -101,23 +101,23 @@ public class JoystickAreaView : MonoBehaviour, IPointerDownHandler, IDragHandler
 /// class that stores joystick axis values and automatically signals an event when the value changes.
 /// </summary>
 public static class JoyAxis {
-    private static Vector2 axis { get; set; } = Vector2.zero;
+    private static Vector2 AxisLocal { get; set; } = Vector2.zero;
     public static Vector2 Axis {
         get {
-            return axis;
+            return AxisLocal;
         }
         set {
-            axis = value;
+            AxisLocal = value;
             OnAxisChanged?.Invoke(value);
         }
     }
     public static float LinearValue =>
         Mathf.Max(
-            Mathf.Abs(axis.x),
-            Mathf.Abs(axis.y));
+            Mathf.Abs(AxisLocal.x),
+            Mathf.Abs(AxisLocal.y));
     /// <summary>
     /// reset dragging etc events
     /// </summary>
-    public static bool isReset { get; set; } = false;
+    public static bool IsReset { get; set; } = false;
     public static event Action<Vector2> OnAxisChanged;
 }

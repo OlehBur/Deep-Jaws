@@ -2257,6 +2257,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5923613323628822860}
     m_Modifications:
+    - target: {fileID: 172250948619015447, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_text
+      value: New Update 1.8!
+      objectReference: {fileID: 0}
+    - target: {fileID: 4897720541384492011, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_StringReference.m_TableEntryReference.m_KeyId
+      value: 180545141635313664
+      objectReference: {fileID: 0}
+    - target: {fileID: 4897720541384492011, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_StringReference.m_TableReference.m_TableCollectionName
+      value: GUID:0c659d8f77e95884b9a629b505b13fd1
+      objectReference: {fileID: 0}
     - target: {fileID: 5128212181656669299, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2373,9 +2385,45 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6984031599611299334, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_StringReference.m_TableEntryReference.m_KeyId
+      value: 180545504581021696
+      objectReference: {fileID: 0}
+    - target: {fileID: 6984031599611299334, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_StringReference.m_TableReference.m_TableCollectionName
+      value: GUID:0c659d8f77e95884b9a629b505b13fd1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7350519443846331694, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -1854057979, guid: a6ad5bcb4ae6c6e43a3b09d117017b0e, type: 3}
+    - target: {fileID: 8056159812016571329, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_Name
+      value: title
+      objectReference: {fileID: 0}
+    - target: {fileID: 8613084059005408329, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_StringReference.m_TableEntryReference.m_KeyId
+      value: 180545141635313664
+      objectReference: {fileID: 0}
+    - target: {fileID: 8613084059005408329, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_StringReference.m_TableReference.m_TableCollectionName
+      value: GUID:0c659d8f77e95884b9a629b505b13fd1
+      objectReference: {fileID: 0}
     - target: {fileID: 9039020642851043582, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
       propertyPath: m_fontSize
-      value: 45.65
+      value: 43.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 9101297829487433411, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.3176471
+      objectReference: {fileID: 0}
+    - target: {fileID: 9101297829487433411, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.43939802
+      objectReference: {fileID: 0}
+    - target: {fileID: 9101297829487433411, guid: 3d866890ad8af5f4b8a8830542158210, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4283527423
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

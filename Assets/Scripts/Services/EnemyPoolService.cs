@@ -101,12 +101,6 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
 
     public void InitialSpawnPrefabs() {
-        //FishLevel currnentRandLvl;
-        //for (int i = 0; i < GameStaticInfo.ENEMY_POOL_SIZE; i++) {
-        //    currnentRandLvl = GetRandSpawnLevel();
-        //    SpawnEnemyFish(currnentRandLvl, i, _savedWorldData == null);
-        //}
-
         IsInitialSpawnCompleted = true;
         OnPoolInitialSpawnCompleted?.Invoke();
     }
@@ -137,23 +131,8 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         fish.IsAlreadySelected = false;//witout OnFishDie call
     }
 
-    //public void RespawnAllEnemies() {
-    //    FishLevel playerFishLVL = _playerPoolProvider.PlayerCurrentFish.Level;
-
-    //    //Debug.LogWarning("Disabled Reinit Entities map");
-    //    foreach (var (level, i) in EnumerateEnemies()) {
-    //        FishStatsController enemyBuff = _enemyPoolComp.Get(level, i);
-
-    //        if (!enemyBuff.IsVisible && enemyBuff.Level > playerFishLVL + 1) {
-    //            enemyBuff.Die();
-    //            //Debug.LogWarning("Respawn entity: " + visible_poolFishComponents[i]);
-    //        }
-    //    }
-    //}
-
-
     void SpawnEnemyFish(FishLevel lvl, int index, bool isRandomPos = false) {
-        GameObject enemyPrefab = GetFishFromPool(lvl, out int globalIndex);
+        GameObject enemyPrefab = GetFishFromPool(lvl, out _);
         enemyPrefab.transform.position = GetRandSpawnPosition(lvl, isRandomPos);
 
         FishController enemyControl = enemyPrefab.GetComponent<FishController>();
@@ -177,11 +156,11 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
 
     public Vector3 GetRandSpawnPosition(FishLevel lvl, bool isRandomPos = false) {//mwx lvl - 9
-                                                                                   //const float MAX_DISTANCE_FROM_PLAYER = 200f; //to avoid spawn too far to player
+                                                                                  //const float MAX_DISTANCE_FROM_PLAYER = 200f; //to avoid spawn too far to player
         const float SPAWN_POINTS_WEIGHT = 0.33f; //to get index in range [0; 2] for spawn points
         const float WEIGHT_FIXER = 0.01f; //to control some fish spawn points distribution
-        float distanceToPlayer = 0f;
         int currentSpawnPointIndex = (int)((int)lvl * SPAWN_POINTS_WEIGHT + WEIGHT_FIXER);
+        float distanceToPlayer;
 
         if (!IsSpawnPointsValid())
             return Vector3.zero;
@@ -249,8 +228,6 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         if (prefabIndex >= 0) {
             FishStatsController enemyFish = _enemyPoolComp.Get(level, prefabIndex);
 
-            //if (enemyFish.IsVisible)
-            //    RespawnEnemy(enemyFish, prefabIndex);
             OnFishDie?.Invoke(enemyFish);
 
             if (enemyFish.CurrentNode != null) {
@@ -325,7 +302,6 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
 
     public void OnDestroy() {
-        //_playerPoolProvider.OnPlayerRespawn -= PlayerRespawnHandler;
         foreach (var (level, i) in EnumerateEnemies()) {
             FishStatsController enemyFish = _enemyPoolComp.Get(level, i);
 

@@ -72,6 +72,9 @@ public class SettingsWnd : WindowBase, ISettingsController {
         InitListeners();
     }
 
+    protected override void OpenInternal() =>
+        RefreshUIValues();
+
     void Start() {
         SettingsData data = ProgressSaver.LoadSettingsData();
 
@@ -141,7 +144,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
                 dropdownIndex = 0; //max by def
 
             FramerateDropdown.onValueChanged.RemoveAllListeners();
-            FramerateDropdown.SetValueWithoutNotify(savedSettings.framerate);
+            FramerateDropdown.SetValueWithoutNotify(dropdownIndex);
             FramerateDropdown.onValueChanged.AddListener(OnFramerateChanged);
         }
 

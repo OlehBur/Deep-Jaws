@@ -11,7 +11,7 @@ public interface IFishPoolService : IEnumerable<FishStatsController> {
     int Count { get; }
     FishStatsController GetAt(int index);
 
-    void Init(Transform PoolParent);
+    void Init(Transform poolParent);
     void InitialSpawnPrefabs();
     bool TryGetFish(GameObject fishObject, out FishStatsController fish);
 

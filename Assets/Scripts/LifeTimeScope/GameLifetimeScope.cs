@@ -37,6 +37,7 @@ public class GameLifetimeScope : LifetimeScopeBase {
         builder.Register<IPlayerFishPoolService, PlayerPoolService>(Lifetime.Singleton);
         builder.Register<IEnemyFishPoolService, EnemyPoolService>(Lifetime.Singleton);
         builder.Register<IPermamentFishPoolService, PermamentPoolService>(Lifetime.Singleton);
+        builder.Register<ISwimbaitPoolService, SwimbaitPoolService>(Lifetime.Singleton);
 
         //builder.RegisterComponentInHierarchy<IGameManager>();
         builder.RegisterComponentInHierarchy<IGameTip>();

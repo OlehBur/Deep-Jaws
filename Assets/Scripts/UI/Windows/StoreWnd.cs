@@ -37,8 +37,8 @@ public class StoreWnd : WindowBase {
         accountsButtons.InitDI(_localizationInfo);
         skinsCards.InitDI(_localizationInfo);
 
-        SelectSkinHandler(Skin.Glitter);
-        Debug.LogWarning("StoreWnd Awake: Changed degault skin!");
+        //SelectSkinHandler(Skin.Glitter);
+        //Debug.LogWarning("StoreWnd Awake: Changed degault skin!");
     }
 
     private void Start() {
@@ -138,9 +138,8 @@ public class StoreWnd : WindowBase {
     }
 
     void UpdateFreeSkinsSection(AccountData data) {
-        if (data == null)
-            data = ProgressSaver.IsAccountDataExist ?
-                ProgressSaver.LoadAccountData() : new();
+        data ??= ProgressSaver.IsAccountDataExist ?
+            ProgressSaver.LoadAccountData() : new();
         bool skinPurchasedBuffer;
         int price;
 
@@ -152,9 +151,8 @@ public class StoreWnd : WindowBase {
     }
 
     void UpdatePaidSkinsSection(PurchasedSkins purchasedSkins, AccountData data) {
-        if (data == null)
-            data = ProgressSaver.IsAccountDataExist ?
-                   ProgressSaver.LoadAccountData() : new();
+        data ??= ProgressSaver.IsAccountDataExist ?
+            ProgressSaver.LoadAccountData() : new();
 
         _purchasedSkins = purchasedSkins;//if fetch from purchase manager
 
@@ -200,7 +198,8 @@ public class StoreWnd : WindowBase {
     }
 
     void UpdateFreeSkinsBuyInteractable(int cntShells) {
-        bool enoughShellsBuff = false;
+        bool enoughShellsBuff;
+
         foreach (Skin s in SkinsCards.FREE_SKINS_ITERATORS) {
             enoughShellsBuff = GameStaticInfo.GetFreeSkinPrice(s) <= cntShells;
             skinsCards.GetSkinCard(s).SetBuyInterctable(enoughShellsBuff);
@@ -237,7 +236,8 @@ public class StoreWnd : WindowBase {
     }
 
     void UpdateAccountSection(AccountTitles accountTitles) {
-        StoreCardView cardBuffer = null;
+        StoreCardView cardBuffer;
+
         foreach (AccountPurchase ap in AccountsButtons.ACCOUNT_PURCH_ITERATORS) {
             cardBuffer = accountsButtons.GetStoreCard(ap);
 

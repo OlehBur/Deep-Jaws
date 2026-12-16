@@ -12,8 +12,8 @@ public class SwimbaitController : MonoBehaviour {
 
     private FishStatsController _fishToDie = null;
 
-    private const float BREAK_CHANCE_DEFAULT_MULT = .02f;
-    private const float BREAK_CHANCE_SPRINT_MULT = .1f;
+    private const float BREAK_CHANCE_DEFAULT_MULT = .07f;
+    private const float BREAK_CHANCE_SPRINT_MULT = .15f;
 
 
     private void OnEnable() {
@@ -74,8 +74,9 @@ public class SwimbaitController : MonoBehaviour {
     private bool IsCanBreakBait(FishStatsController fish) {
         fish.TryGetComponent(out EffectManager effectManager);
 
-        float chance = 0;
+        float chance;
         bool isHasSprint = false;
+        float targetChance = Random.value;
 
         if (effectManager != null
             && effectManager.ActiveEffects.TryGetValue(FishEffectType.SprintSpeed, out Effect sprintEffect))
@@ -89,9 +90,11 @@ public class SwimbaitController : MonoBehaviour {
                 BREAK_CHANCE_SPRINT_MULT : BREAK_CHANCE_DEFAULT_MULT;
         }
 
-        chance = 1f;
-        Debug.LogWarning("Bait brake chance always 100%");
+        //chance = 1f;
+        //Debug.LogWarning("Bait brake chance always 100%");
 
-        return chance >= Random.value;
+        Debug.LogWarning($"Current chance: {chance}/{targetChance}");
+
+        return chance >= targetChance;
     }
 }

@@ -23,4 +23,6 @@ public class AudioClipsInfo : ScriptableObject {
     [field: SerializeField] public AudioClip BubblePop { get; set; }
     [field: SerializeField] public AudioClip UI_buttonClick { get; set; }
     [field: SerializeField] public AudioClip SanctuaryResearch { get; set; }
+    [field: SerializeField] public AudioClip Aggressiveness{ get; set; }
+    [field: SerializeField] public AudioClip Respawn{ get; set; }
 }

@@ -148,34 +148,80 @@ public class AccountData : IData {
     public bool hasRainbow = false;
     public bool hasSun = false;
     public bool hasInvert = false;
+    public bool hasGlitter = false;
+    public bool hasUnderWater = false;
     public Skin selectedSkin;
 
     //stats
     public bool confirmedLoyalty = false;
     public bool isConfirmedNoInternetDisadvantages = false;//in case user first open app without internet connection
     public bool isLicensed = false;
-    public bool firstUpdOpen1_7 = true;
+    public bool firstOpenUpd_1_8 = true;
 
-    public bool IsHasSkin(Skin skin) =>
-        skin switch {
-            Skin.Mercury => hasMercurySkin,
-            Skin.Chameleon => hasChameleon,
-            Skin.Ashflow => hasAshflowSkin,
-            Skin.Porcelain => hasPorcelain,
-            Skin.Zebra => hasZebra,
-            Skin.Checkerboard => hasCheckerboard,
-            Skin.Blinker => hasBlinker,
-            Skin.Cupid => hasCupid,
-            Skin.Fairylight => hasFairylight,
-            Skin.Pixy => hasPixy,
-            Skin.Corrosion => hasCorrosion,
-            Skin.Sun => hasSun,
-            Skin.Rainbow => hasRainbow,
-            Skin.Cosmo => hasCosmo,
-            Skin.Singularity => hasSingularity,
-            Skin.Invert => hasInvert,
-            _ => false
-        };
+    public bool IsHasSkin(Skin skin) {
+        bool isHas = false;
+        switch (skin) {
+            case Skin.Mercury:
+            isHas = hasMercurySkin;
+            break;
+            case Skin.Chameleon:
+            isHas = hasChameleon;
+            break;
+            case Skin.Ashflow:
+            isHas = hasAshflowSkin;
+            break;
+            case Skin.Porcelain:
+            isHas = hasPorcelain;
+            break;
+            case Skin.Zebra:
+            isHas = hasZebra;
+            break;
+            case Skin.Checkerboard:
+            isHas = hasCheckerboard;
+            break;
+            case Skin.Blinker:
+            isHas = hasBlinker;
+            break;
+            case Skin.Cupid:
+            isHas = hasCupid;
+            break;
+            case Skin.Fairylight:
+            isHas = hasFairylight;
+            break;
+            case Skin.Pixy:
+            isHas = hasPixy;
+            break;
+            case Skin.Corrosion:
+            isHas = hasCorrosion;
+            break;
+            case Skin.Sun:
+            isHas = hasSun;
+            break;
+            case Skin.Rainbow:
+            isHas = hasRainbow;
+            break;
+            case Skin.Cosmo:
+            isHas = hasCosmo;
+            break;
+            case Skin.Singularity:
+            isHas = hasSingularity;
+            break;
+            case Skin.Invert:
+            isHas = hasInvert;
+            break;
+            case Skin.Underwater:
+            isHas = hasUnderWater;
+            break;
+            case Skin.Glitter:
+            isHas = hasGlitter;
+            break;
+            default:
+            Debug.LogWarning($"IsHasSkin condition never check for {skin} type!");
+            break;
+        }
+
+        return isHas;
+    }
 }
 
 [Serializable]

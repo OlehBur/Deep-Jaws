@@ -18,7 +18,9 @@ public enum VFX_clip {
     Echo,
     BubblePop,
     UI_ButtonClick,
-    SanctuaryResearch
+    SanctuaryResearch,
+    Aggressiveness,
+    Respawn
 }
 
 public enum Music_clip {
@@ -133,6 +135,8 @@ public class AudioPlayManager : MonoBehaviour, IAudioPlayService {
             VFX_clip.BubblePop => _clipsInfo.BubblePop,
             VFX_clip.UI_ButtonClick => _clipsInfo.UI_buttonClick,
             VFX_clip.SanctuaryResearch => _clipsInfo.SanctuaryResearch,
+            VFX_clip.Aggressiveness => _clipsInfo.Aggressiveness,
+            VFX_clip.Respawn => _clipsInfo.Respawn,
             _ => _clipsInfo.Damage
         };
 
@@ -167,6 +171,9 @@ public class AudioPlayManager : MonoBehaviour, IAudioPlayService {
     }
 
     public void StopPlayerSprintAudioSourceAnim() {
+        if (this == null)
+            return;
+
         if (_playerFadeAudioCoroutine != null)
             StopCoroutine(_playerFadeAudioCoroutine);
 

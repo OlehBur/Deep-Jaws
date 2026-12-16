@@ -47,10 +47,10 @@ public class AlertWindowsManager : MonoBehaviour, IAlertWindowsManager {
         AccountData accountData = ProgressSaver.IsAccountDataExist ?
     ProgressSaver.LoadAccountData() : new AccountData();
 
-        if (accountData.firstUpdOpen1_7 && newUpdWnd != null) {
+        if (accountData.firstOpenUpd_1_8 && newUpdWnd != null) {
             Debug.Log("Confirmed first open on New Update 1.7");
             ActivateNewUpdWnd(true);
-            accountData.firstUpdOpen1_7 = false;
+            accountData.firstOpenUpd_1_8 = false;
             ProgressSaver.SaveData(accountData);
         }
     }

@@ -39,7 +39,7 @@ public class EffectManager : MonoBehaviour {
     private readonly Queue<Effect> _effectQueue = new();
 
     //via resolver
-    [Inject] private readonly IAudioPlayService _audioManager;
+    [Inject] private readonly IAudioPlayService _audioPlayService;
     [Inject] private readonly IVFXPoolService _vfxPoolService;
     [Inject] private readonly IGPGManager _gpgManager;
     [Inject] private readonly IGameTip _gameTip;
@@ -261,16 +261,16 @@ public class EffectManager : MonoBehaviour {
     Effect InitNewEffect(FishEffectType type) {
         if (IsValidConditionForEffect(type))
             return type switch {
-                FishEffectType.Shield => new ShieldEffect(_audioManager, _vfxPoolService, rotationTransform, fish.DefaultInfo.ShieldLocPos, fish.DefaultInfo.ShieldVisualScale),
-                FishEffectType.CurrentSpeed => new CurrentEffect(_vfxPoolService, _audioManager, rotationTransform, fish.DefaultInfo.WhirlLocPos),
+                FishEffectType.Shield => new ShieldEffect(_audioPlayService, _vfxPoolService, rotationTransform, fish.DefaultInfo.ShieldLocPos, fish.DefaultInfo.ShieldVisualScale),
+                FishEffectType.CurrentSpeed => new CurrentEffect(_vfxPoolService, _audioPlayService, rotationTransform, fish.DefaultInfo.WhirlLocPos),
                 FishEffectType.Stun => new StunEffect(rb),
                 FishEffectType.StunInitiator => new StunInitiatorEffet(_gpgManager),
-                FishEffectType.SprintSpeed => new SprintEffect(_vfxPoolService, _audioManager, _gameTip, fishAnim, rotationTransform, fish.DefaultInfo.WhirlLocPos),
+                FishEffectType.SprintSpeed => new SprintEffect(_vfxPoolService, _audioPlayService, _gameTip, fishAnim, rotationTransform, fish.DefaultInfo.WhirlLocPos),
                 FishEffectType.FreezeTime => new StopTimeEffect(fishSkinnedRenderer, fishAnim.FishAnimator),
                 FishEffectType.Poison => new PoisonEffect(),
                 FishEffectType.Blindness => new BlindnessEffect(),
                 FishEffectType.Bleeding => new BleedingEffect(_vfxPoolService),
-                FishEffectType.Aggressiveness => new AggressivenessEffect(this, _vfxPoolService),
+                FishEffectType.Aggressiveness => new AggressivenessEffect(this, _vfxPoolService, _audioPlayService),
                 FishEffectType.Calm => new CalmEffect(),
                 _ => null
             };
