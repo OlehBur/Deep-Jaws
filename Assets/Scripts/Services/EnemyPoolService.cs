@@ -117,7 +117,7 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         enemyFish.IsPlayer = false;
         enemyFish.CopyData(enemyFish.DefaultInfo.MaxHealth, progress);
         //enemyFish.SetRandomProgress();
-        Debug.LogWarning("turn random progress back");
+        //Debug.LogWarning("turn random progress back");
         enemyControl.ReInit();
 
         PrefabNamingTaging(enemyPrefab, enemyFish.Level, GameStaticInfo.NAME_ENEMY, GameStaticInfo.TAG_ENTITY);

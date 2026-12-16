@@ -12,7 +12,7 @@ public class DeadArea : MonoBehaviour {
 
         GameObject victimObj = other.attachedRigidbody.gameObject;
 
-        if (victimObj.layer == LayerMask.NameToLayer("Entity")) {
+        if (victimObj.layer == GameStaticInfo.EntityLayerID) {
             FishStatsController fish;
             _spawnOrchestrator.TryGetFish(victimObj, out fish);
 

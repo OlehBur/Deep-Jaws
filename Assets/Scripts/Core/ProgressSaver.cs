@@ -83,7 +83,7 @@ public class SettingsData : IData {
     public float shadow_fixer = GameStaticInfo.SETTINGS_DEFAULT_SHADOW_FIX;
     public float game_resolution = GameStaticInfo.SETTINGS_DEFAYLT_GAME_RESOLUTION;
     public int shadow_resolution = GameStaticInfo.SETTINGS_SHADOWMAP_RESOLUTION_2;
-    public int graphic_preset = GameStaticInfo.SETTINGS_DEFAULT_PRESET;
+    public int graphic_preset = (int)GameStaticInfo.SETTINGS_DEFAULT_PRESET;
     public int framerate = GameStaticInfo.DEFAULT_APP_FPS;
 
     //language & ui

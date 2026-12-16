@@ -182,9 +182,9 @@ public class FishController : MonoBehaviour, IFish {
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void ReactionToOtherFish() {
-        int count = Physics.OverlapSphereNonAlloc(_rb.position, 
+        int count = Physics.OverlapSphereNonAlloc(_rb.position,
             fish.DefaultInfo.ResponseRadius, overlapResults,
-            GameStaticInfo.GetEntityLayerMask());
+            GameStaticInfo.EntityLayerMask);
 
         FishStatsController closestFish = null;
         float distSqr = fish.DefaultInfo.ResponseRadius * fish.DefaultInfo.ResponseRadius;
@@ -445,7 +445,7 @@ public class FishController : MonoBehaviour, IFish {
         if ((_state != EnemyState.Escape)
             && (collision.collider.CompareTag(GameStaticInfo.TAG_POISON_TRIGGER)//if poison object - IMMEDIATELY bypass
             || collisObj.CompareTag(GameStaticInfo.TAG_OBSTACLE)
-            || collisObj.layer == LayerMask.NameToLayer(GameStaticInfo.LAYER_OBSTACLE)))   //fish is stuck on obstacle
+            || collisObj.layer == GameStaticInfo.ObstacleLayerID))   //fish is stuck on obstacle
             BypassObstacle(collision.GetContact(0).point);
     }
 

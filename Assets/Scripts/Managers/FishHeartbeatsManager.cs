@@ -137,7 +137,7 @@ public class FishHeartbeatsManager : MonoBehaviour {
     }
 
     void RemoveEntityFromCamera(bool isRemove) {
-        int layer = GameStaticInfo.GetEntityLayerID();
+        int layer = GameStaticInfo.EntityLayerID;
 
         if (isRemove)
             Camera.main.cullingMask &= ~(1 << layer);//subtract layer

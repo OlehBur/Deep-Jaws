@@ -135,8 +135,10 @@ public class FishAnim : MonoBehaviour {
                     Vector3.one,
                     Quaternion.identity);
 
-            if (fish.IsPlayer)//only player
+            if (fish.IsPlayer) {//only player
                 _audioManager.PlayVFX(VFX_clip.Bite);
+                //Debug.LogWarning("Player Bite | " + Time.time);
+            }
         }
     }
 

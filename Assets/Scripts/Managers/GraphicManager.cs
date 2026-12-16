@@ -135,7 +135,7 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
     }
 
     public void ResetSettingsToDefault() {
-        ApplyGraphicsPreset(GameStaticInfo.GetGraphicPreset(GraphicPresetType.Standart));
+        ApplyGraphicsPreset(GameStaticInfo.GetGraphicPreset(GameStaticInfo.SETTINGS_DEFAULT_PRESET));
         //_settingsUI.BloomTog.isOn = true;
         //_settingsUI.BlurTog.isOn = true;
         //_settingsUI.VignetteTog.isOn = true;
@@ -156,6 +156,7 @@ public class GraphicManager : MonoBehaviour, IGraphicManager {
         _settingsUI.ShadowDistSl.SetValueWithoutNotify(preset.ShadowDistance);
         _settingsUI.GameResolutSl.SetValueWithoutNotify(preset.GameResolut);
         _settingsUI.ShadowResolution.SetValueWithoutNotify(preset.ShadowResolution);
+        _settingsUI.GraphicPresets.SetValueWithoutNotify(preset.GraphicPresets);
 
         SetBloomActive(preset.Bloom, false);
         SetBlurActive(preset.Blur, false);

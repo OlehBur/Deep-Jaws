@@ -25,7 +25,7 @@ public class EnemyDetector : MonoBehaviour {
         if (_playerPoolService.PlayerCurrentFish!= null && _playerPoolService.PlayerCurrentFish.IsActive) {
             FishStatsController playerFish = _playerPoolService.PlayerCurrentFish;
             float minDistance = GetDetectorRadius();
-            int cnt = Physics.OverlapSphereNonAlloc(playerFish.transform.position, minDistance, _colliders, GameStaticInfo.GetEntityLayerMask());
+            int cnt = Physics.OverlapSphereNonAlloc(playerFish.transform.position, minDistance, _colliders, GameStaticInfo.EntityLayerMask);
             
             if (cnt > 0) {
                 Vector3 closestEnemyPos = Vector3.zero;

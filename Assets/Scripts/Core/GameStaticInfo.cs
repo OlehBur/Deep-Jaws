@@ -188,9 +188,42 @@ public static class GameStaticInfo {
     private const string LAYER_ENTITY = "Entity"; //layer for entities, where fish are located
     public const string LAYER_OBSTACLE = "Obstacle";
     public const string LAYER_CAMERA_AVOID_COLLIDERS = "AvoidDynamicCameraColliders";
-    public static int GetEntityLayerMask() => LayerMask.GetMask(LAYER_ENTITY);//layer id for entities
-    public static int GetCuttlefishOverlapLayerMask() => LayerMask.GetMask("Default", "Obstacle");
-    public static int GetEntityLayerID() => LayerMask.NameToLayer("Entity");
+    public static int EntityLayerMask {
+        get {
+            _entityLayerMask = _entityLayerMask < 0 ?//layer id for entities
+                LayerMask.GetMask(LAYER_ENTITY) : _entityLayerMask;
+
+            return _entityLayerMask;
+        }
+    }
+    public static int CuttlefishOverlapLayerMask {
+        get {
+            _cuttlefishOverlapLayerMask = _cuttlefishOverlapLayerMask < 0 ?
+                LayerMask.GetMask("Default", "Obstacle") : _cuttlefishOverlapLayerMask;
+
+            return _cuttlefishOverlapLayerMask;
+        }
+    }
+    public static int EntityLayerID {
+        get {
+            _entityLayerId = _entityLayerId < 0 ?
+                LayerMask.NameToLayer(LAYER_ENTITY) : _entityLayerId;
+
+            return _entityLayerId;
+        }
+    }
+    public static int ObstacleLayerID {
+        get {
+            _obstacleLayerId = _obstacleLayerId < 0 ?
+                LayerMask.NameToLayer(LAYER_OBSTACLE) : _obstacleLayerId;
+
+            return _obstacleLayerId;
+        }
+    }
+    private static int _obstacleLayerId = -1;
+    private static int _entityLayerId = -1;
+    private static int _entityLayerMask = -1;
+    private static int _cuttlefishOverlapLayerMask = -1;
     public const string TAG_SPAWN_ZONE = "SpawnZone";
     public const string TAG_BUBBLESHIELD = "Shield";
     public const string TAG_PLAYER = "Player";
@@ -248,7 +281,7 @@ public static class GameStaticInfo {
     public const float SETTINGS_DEFAYLT_GAME_RESOLUTION = .75f;
     public const float SETTINGS_DEFAULT_SHADOW_FIX = .1f;
     public const int SETTINGS_DEFAULT_LANGUAGE = (int)Settings_LocalizationID.English;
-    public const int SETTINGS_DEFAULT_PRESET = (int)GraphicPresetType.High;
+    public const GraphicPresetType SETTINGS_DEFAULT_PRESET = GraphicPresetType.High;
 
     public const int SETTINGS_SHADOWMAP_RESOLUTION_0 = 256;
     public const int SETTINGS_SHADOWMAP_RESOLUTION_1 = 512;

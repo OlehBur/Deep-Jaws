@@ -59,10 +59,10 @@ public class SwimbaitController : MonoBehaviour {
     }
 
     public void OnKillCaughtFish() {//call in anim event
-        Debug.Log("OnKillCaughtFish");
+        //Debug.Log("OnKillCaughtFish");
         if (_fishToDie != null) {
             _fishToDie.Die();
-            Debug.Log("Fish caught and die");
+            //Debug.Log("Fish caught and die");
             _fishToDie = null;
         }
     }

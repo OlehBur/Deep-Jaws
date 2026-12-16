@@ -112,7 +112,7 @@ public class СuttlefishController : MonoBehaviour {
     }
 
     void Overlapping() {
-        int count = Physics.OverlapSphereNonAlloc(transform.position, OVERLAP_RADIUS, hitObjects, /*OVERLAP_LAYER_MASK*/GameStaticInfo.GetCuttlefishOverlapLayerMask());
+        int count = Physics.OverlapSphereNonAlloc(transform.position, OVERLAP_RADIUS, hitObjects, GameStaticInfo.CuttlefishOverlapLayerMask);
 
         Collider nearest = null;
         float minDist = float.MaxValue;

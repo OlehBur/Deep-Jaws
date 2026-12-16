@@ -18,7 +18,7 @@ public class StunInitiatorEffet : Effect {
         _collidedObjCnt = Physics.OverlapSphereNonAlloc(targetFish.transform.position,
             GameStaticInfo.STUN_SONAR_MAX_SCALE,
             _collideObjects,
-            GameStaticInfo.GetEntityLayerMask(),
+            GameStaticInfo.EntityLayerMask,
             QueryTriggerInteraction.Ignore);
 
         for (int i = 0; i < _collidedObjCnt; i++) {
