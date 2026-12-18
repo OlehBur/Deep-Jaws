@@ -47,10 +47,10 @@ public class GameLifetimeScope : LifetimeScopeBase {
 
     public override void InitMultipleScripts(IContainerBuilder builder) {
         //scripts to inject
-        MultipleInject<HydraController>(builder);
+        //MultipleInject<HydraController>(builder);
         MultipleInject<HealerFruitController>(builder);
-        MultipleInject<CaviarController>(builder);
-        MultipleInject<EchoaquaController>(builder);
+        //MultipleInject<CaviarController>(builder);
+        //MultipleInject<EchoaquaController>(builder);
         MultipleInject<JellyfishController>(builder);
         MultipleInject<NymphaeFlowerController>(builder);
         MultipleInject<BloodbloomController>(builder);
@@ -63,6 +63,9 @@ public class GameLifetimeScope : LifetimeScopeBase {
         builder.RegisterComponentInHierarchy<PauseMenuNavigation>();
 
         //SingleInject<PlayerLeaderboardScore>(builder);
+        SingleInject<CaviarManager>(builder);
+        SingleInject<EchoaquasManager>(builder);
+        SingleInject<HydrasManager>(builder);
         SingleInject<CameraFollower>(builder);
         SingleInject<SoundtrackController>(builder);
         SingleInject<DeadArea>(builder);

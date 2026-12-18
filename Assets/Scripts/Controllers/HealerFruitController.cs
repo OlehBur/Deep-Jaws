@@ -3,7 +3,7 @@ using VContainer;
 
 
 [RequireComponent(typeof(Collider))]
-public class HealerFruitController : MonoBehaviour {
+public class HealerFruitController : BaseController {
     [SerializeField] Collider fruitCollider;
     [SerializeField] Light fruitLight;
     [SerializeField] MeshRenderer fruitRender;
@@ -14,7 +14,7 @@ public class HealerFruitController : MonoBehaviour {
     private const float GROWTH_SPEED = .02f;
     private const int HEAL_DIVIDER = 4; // how much health fish will get from the fruit
 
-    private static readonly Vector3[] fishesHealParticleScales = new Vector3[] {
+    private static readonly Vector3[] _fishesHealParticleScales = new Vector3[] {
         Vector3.one, //crab only for corect indexing
         new Vector3(.7f, 1f, 1.2f),//sea bass
         new Vector3(.8f, 1.1f, 1.8f),//mackerel
@@ -37,7 +37,7 @@ public class HealerFruitController : MonoBehaviour {
     private Vector3 _growthScale;
 
 
-    void Awake() {
+    public void Init() {
         _growthScale = transform.localScale;
         _lightIntensity = fruitLight.intensity;
         _fruitMaterial = fruitRender.material; // get the material from the renderer
@@ -45,7 +45,7 @@ public class HealerFruitController : MonoBehaviour {
     }
 
     // Update is called once per frame
-    void Update() {
+    public override void Tick() {
         const float MIN_MATERIAL_EMISSION = 0.2f; // minimum emission for the material
 
         if (transform.localScale.x < _growthScale.x) {
@@ -84,7 +84,7 @@ public class HealerFruitController : MonoBehaviour {
             _vfxPoolService.ActivateObjectFromPool(FishVFX.PlayerHealParticle,
                 other.transform,
                 Vector3.zero,
-                MulV3(fishesHealParticleScales[(int)fish.Level], other.transform.localScale),
+                MulV3(_fishesHealParticleScales[(int)fish.Level], other.transform.localScale),
                 Quaternion.identity);
         }
     }

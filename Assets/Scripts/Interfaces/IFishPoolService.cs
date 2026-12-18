@@ -13,6 +13,9 @@ public interface IFishPoolService : IEnumerable<FishStatsController> {
 
     void Init(Transform poolParent);
     void InitialSpawnPrefabs();
+    void Tick();
+    void FixedTick();
+    void LateTick();
     bool TryGetFish(GameObject fishObject, out FishStatsController fish);
 
     void OnDestroy();

@@ -9,7 +9,7 @@ public class FishController : MonoBehaviour, IFish {
     [SerializeField] CapsuleCollider bodyCollider;
     [SerializeField] FishStatsController fish;
 
-    public FishStatsController Fish => fish;
+    public FishStatsController FishStats => fish;
     public EnemyState State => _state;
     public FishStatsController CurrentTarget { get; private set; }
 
@@ -120,10 +120,10 @@ public class FishController : MonoBehaviour, IFish {
         _isMoved = input != Vector2.zero;
     }
 
-    void FixedUpdate() {
+    public void FixedTick() {
         if (fish.IsPlayer)//always active
             PlayerMovement();
-        else //if (IsFishNeedUpdate())//check is active
+        else //if (IsFishNeed Update ())//check is active
             EnemyMovementBehaviour();
         //else
         //    SleepPhysics();// in case if during moving enemy enemy became inactive(stop)
@@ -310,11 +310,11 @@ public class FishController : MonoBehaviour, IFish {
         }
 
         _direction = dir.normalized;
-        float smoother = Mathf.Clamp01(currentDistanceToTarget * .3f) * .95f + .05f; // from .1f to 1f
+        //float smoother = Mathf.Clamp01(currentDistanceToTarget * .3f) * .95f + .05f; // from .1f to 1f
         ApplyPhysicsMovement(fish.Speed);
     }
 
-    private void LateUpdate() {
+    public void LateTick() {
         if (fish.IsActive) {
             //if (editableTransform == null) {
             //    Debug.Log(gameObject.name);
@@ -330,8 +330,8 @@ public class FishController : MonoBehaviour, IFish {
                 fish.RotationTransform.rotation = Quaternion.RotateTowards(fish.RotationTransform.rotation, targetLook, fish.RotationSpeed * delta);
                 //fish.RotationTransform.Rotate(Vector3.one);
             }
-            else //standing still
-                targetLook = fish.RotationTransform.rotation;
+            //else //standing still
+            //    targetLook = fish.RotationTransform.rotation;
 
             if (fishAnim != null && fishAnim.IsInited && fish.IsVisible)
                 fishAnim.RotateAnimation(fish.RotationTransform.forward, _direction, delta);
@@ -341,7 +341,10 @@ public class FishController : MonoBehaviour, IFish {
     //[SerializeField] bool activatePhysRotation = true;
     protected void ApplyPhysicsMovement(float speed, float speedMultiplier = 1f) {
         // movement
-        Vector3 targetPos = _direction * speed * speedMultiplier * GetMovingScalerByRotation(fish.RotationTransform.rotation, _direction);
+        Vector3 targetPos = GetMovingScalerByRotation(fish.RotationTransform.rotation, _direction) * speed * speedMultiplier * _direction;
+        //Debug.Log("Test Simplifed target pos calc in FishController");
+        ///Correct move
+        //Vector3 targetPos = _direction * speed * speedMultiplier * GetMovingScalerByRotation(fish.RotationTransform.rotation, _direction);
 
         if (targetPos != Vector3.zero && !_rb.isKinematic) {
             targetPos.y = _rb.linearVelocity.y;
@@ -393,7 +396,7 @@ public class FishController : MonoBehaviour, IFish {
 
                 if (_contactTime >= fish.DeffaultAttackTime) {//damage each second
                     _contactTime = 0f;
-                    fish.Eat(other, out bool isStillAlive);
+                    fish.Eat(other, out _);
                     SleepPhysics();
 
                     if (fish.IsPlayer)

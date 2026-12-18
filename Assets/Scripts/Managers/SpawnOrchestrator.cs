@@ -61,6 +61,22 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
             _simulationTimer = 0f;
             UpdateWorldSimulation();
         }
+
+        _playerSpawnService.Tick();
+        _permamentFishPoolService.Tick();
+        _enemyPoolService.Tick();
+    }
+
+    private void FixedUpdate() {
+        _playerSpawnService.FixedTick();
+        _permamentFishPoolService.FixedTick();
+        _enemyPoolService.FixedTick();
+    }
+
+    private void LateUpdate() {
+        _playerSpawnService.LateTick();
+        _permamentFishPoolService.LateTick();
+        _enemyPoolService.LateTick();
     }
 
     private void GenerateWorldNodes() {
@@ -210,7 +226,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
 
         _vfxPoolManager.ActivateObjectFromPool(bubbleType, fishPoolParent,
             playerFish.transform.localPosition, Vector3.one, Quaternion.identity);
-        
+
         _audioPlayService.PlayVFX(VFX_clip.Respawn);
     }
 
@@ -277,8 +293,10 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
         if (IGameModeController.CurrentMode != GameMode.Hard)//in case of death & automatic scene reload
             _playerSpawnService.SavePlayerData();
 
-        _playerSpawnService.OnPlayerLVLup -= CheckPlayerLvlAchievements;//if current player respawn not called from save, check achievements maybe new lvl reached 
-        _playerSpawnService.OnPlayerRespawn -= HandlePlayerRespawn/*SpawnPlayerSpawnParticles*/;
+        if (_playerSpawnService != null) {
+            _playerSpawnService.OnPlayerLVLup -= CheckPlayerLvlAchievements;//if current player respawn not called from save, check achievements maybe new lvl reached 
+            _playerSpawnService.OnPlayerRespawn -= HandlePlayerRespawn/*SpawnPlayerSpawnParticles*/;
+        }
         _permamentFishPoolService.OnFishDie -= EnemyFishSpawnDeadParticles;
         _enemyPoolService.OnFishDie -= EnemyFishSpawnDeadParticles;
 

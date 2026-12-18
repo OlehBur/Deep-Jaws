@@ -2,12 +2,12 @@ using UnityEngine;
 using VContainer;
 
 
-public class CaviarController : MonoBehaviour {
+public class CaviarController : BaseController {
     [SerializeField] GameObject caviarModel;
 
-    [Inject] private readonly IPlayerFishPoolService _playeyPoolService;
-    [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
-    [Inject] private readonly IGPGManager _gpgManager;
+    private IPlayerFishPoolService _playeyPoolService;
+    private ISpawnOrchestrator _spawnOrchestrator;
+    private IGPGManager _gpgManager;
 
     private float _wavingAplitude;
     private float _current_reEnablerTime = 0f;
@@ -21,7 +21,11 @@ public class CaviarController : MonoBehaviour {
 
     private static int PlayerEatedCaviarCnt { get; set; }
 
-
+    public void Init(IPlayerFishPoolService playeyPoolService, ISpawnOrchestrator spawnOrchestrator, IGPGManager gpgManager) {
+        _playeyPoolService = playeyPoolService;
+        _spawnOrchestrator = spawnOrchestrator;
+        _gpgManager = gpgManager;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
@@ -33,7 +37,7 @@ public class CaviarController : MonoBehaviour {
     }
 
     // Update is called once per frame
-    void Update() {
+    public override void Tick() {
         float y = Mathf.Sin((Time.time + _randinInitProgress) * WAVING_SPEED) * _wavingAplitude;
         transform.localPosition = new Vector3(transform.localPosition.x, _defaultY + y, transform.localPosition.z);
 

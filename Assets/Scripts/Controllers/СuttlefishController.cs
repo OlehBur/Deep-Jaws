@@ -14,19 +14,19 @@ public class СuttlefishController : MonoBehaviour {
 
     private MaterialPropertyBlock matPropBlock;
     //private int OVERLAP_LAYER_MASK;
-    private Collider[] hitObjects = new Collider[10];
-    private Color prev_targetColor = Color.black;
-    private Color targetColor = Color.black;
-    private bool isAllowOverlapping = true;
-    private bool isNeedReverseProgress = false;
-    private float curentPoisonCooldown = 0f;
+    private readonly Collider[] _hitObjects = new Collider[10];
+    private Color _prev_targetColor = Color.black;
+    private Color _targetColor = Color.black;
+    private bool _isAllowOverlapping = true;
+    private bool _isNeedReverseProgress = false;
+    private float _curentPoisonCooldown = 0f;
 
     [Inject] private readonly IAudioPlayService _audioManager;
     [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
     [Inject] private readonly IVFXPoolService _vfxService;
 
-    private static readonly WaitForSeconds SHADER_UPD_WAIT = new WaitForSeconds(SHADER_UPDATE_INTERVAL);
-    private static readonly Dictionary<string, Color> tagColors = new() {
+    private static readonly WaitForSeconds SHADER_UPD_WAIT = new(SHADER_UPDATE_INTERVAL);
+    private static readonly Dictionary<string, Color> TAG_COLORS = new() {
     { "Gray", Color.gray },
     { "Green", Color.green },
     { "Pink", new Color(1f, 0f, 0.9190922f, 1f) },
@@ -82,46 +82,46 @@ public class СuttlefishController : MonoBehaviour {
         renderer.SetPropertyBlock(mapBlock);
     }
 
-    void FixedUpdate() {
-        if (fish.IsActive && isAllowOverlapping)
+    public void FixedTick() {
+        if (fish.IsActive && _isAllowOverlapping)
             Overlapping();
 
-        curentPoisonCooldown = (curentPoisonCooldown - DJTime.FixedDeltaTime < 0) ? 0 : curentPoisonCooldown - DJTime.FixedDeltaTime;
+        _curentPoisonCooldown = (_curentPoisonCooldown - DJTime.FixedDeltaTime < 0) ? 0 : _curentPoisonCooldown - DJTime.FixedDeltaTime;
     }
 
     private void OnTriggerEnter(Collider other) {
-            TriggerInkBehaviour(other);
+        TriggerInkBehaviour(other);
     }
 
     private void OnTriggerStay(Collider other) {
-            TriggerInkBehaviour(other);
+        TriggerInkBehaviour(other);
     }
 
     void TriggerInkBehaviour(Collider other) {
         if (other.attachedRigidbody == null)
             return;
 
-        if (curentPoisonCooldown == 0 && fish.IsVisible
+        if (_curentPoisonCooldown == 0 && fish.IsVisible
            && _spawnOrchestrator.IsCollideWithFish(other, out FishStatsController enemyFish)
            && enemyFish.Level > GameStaticInfo.PEACEFUL_FISH_LVL) {
 
             _audioManager.PlayVFX(VFX_clip.Cuttlefish);
-            curentPoisonCooldown = POISON_COOLDOWN;
+            _curentPoisonCooldown = POISON_COOLDOWN;
             _vfxService.ActivateObjectFromPool(FishVFX.InkParticles, transform.parent, transform.localPosition, Vector3.one, rotationTransform.rotation/*, transform.rotation*/);
         }
     }
 
     void Overlapping() {
-        int count = Physics.OverlapSphereNonAlloc(transform.position, OVERLAP_RADIUS, hitObjects, GameStaticInfo.CuttlefishOverlapLayerMask);
+        int count = Physics.OverlapSphereNonAlloc(transform.position, OVERLAP_RADIUS, _hitObjects, GameStaticInfo.CuttlefishOverlapLayerMask);
 
         Collider nearest = null;
         float minDist = float.MaxValue;
 
         for (int i = 0; i < count; i++) {
-            float currDist = (hitObjects[i].transform.position - transform.position).sqrMagnitude;
+            float currDist = (_hitObjects[i].transform.position - transform.position).sqrMagnitude;
             if (currDist < minDist) {
                 minDist = currDist;
-                nearest = hitObjects[i];
+                nearest = _hitObjects[i];
             }
         }
 
@@ -142,28 +142,28 @@ public class СuttlefishController : MonoBehaviour {
             //    _ => Color.black
             //};
 
-            foreach (KeyValuePair<string, Color> tagColor in tagColors) {
+            foreach (KeyValuePair<string, Color> tagColor in TAG_COLORS) {
                 if (nearest.CompareTag(tagColor.Key)) {
-                    targetColor = tagColor.Value;
+                    _targetColor = tagColor.Value;
                     break;
                 }
             }
 
         }
         else
-            targetColor = Color.black;//reset camouflage
+            _targetColor = Color.black;//reset camouflage
 
-        if (prev_targetColor != targetColor) {
+        if (_prev_targetColor != _targetColor) {
             //Debug.Log("Color: " + nearest.tag);
-            isNeedReverseProgress = GetMatPropBlock(ref mesh, ref matPropBlock, GameStaticInfo.CUTTLEFISH_PROGRESS_PROP) >= 1; //shaderMat.GetFloat("_Progress") >= 1;
+            _isNeedReverseProgress = GetMatPropBlock(ref mesh, ref matPropBlock, GameStaticInfo.CUTTLEFISH_PROGRESS_PROP) >= 1; //shaderMat.GetFloat("_Progress") >= 1;
             //    isReverseProgress = true;
 
-            StartCoroutine(CamouflageProgress(isNeedReverseProgress, targetColor == Color.black));
-            isAllowOverlapping = false;
+            StartCoroutine(CamouflageProgress(_isNeedReverseProgress, _targetColor == Color.black));
+            _isAllowOverlapping = false;
             //isNewColor = true;
         }
 
-        prev_targetColor = targetColor;
+        _prev_targetColor = _targetColor;
     }
 
     IEnumerator CamouflageProgress(bool isNeedReverse, bool isJustReset) {
@@ -180,11 +180,11 @@ public class СuttlefishController : MonoBehaviour {
         }
 
         if (isJustReset) {
-            isAllowOverlapping = true;
+            _isAllowOverlapping = true;
             yield break;
         }
 
-        SetMatPropBlock(ref mesh, ref matPropBlock, GameStaticInfo.CUTTLEFISH_COLOR_PROP, targetColor);
+        SetMatPropBlock(ref mesh, ref matPropBlock, GameStaticInfo.CUTTLEFISH_COLOR_PROP, _targetColor);
         //shaderMat.SetColor("_Color", targetColor);
         while (progress < 1f) {
             SetMatPropBlock(ref mesh, ref matPropBlock, GameStaticInfo.CUTTLEFISH_PROGRESS_PROP, Mathf.Clamp01(progress + SHADER_UPDATE_INTERVAL));
@@ -193,7 +193,7 @@ public class СuttlefishController : MonoBehaviour {
             yield return SHADER_UPD_WAIT/*new WaitForSeconds(SHADER_UPDATE_INTERVAL)*/;
         }
 
-        isAllowOverlapping = true;
+        _isAllowOverlapping = true;
 
         //if (!isNewColor && (progress >= 1 && !isReverseProgress) || (progress <= 0 && isReverseProgress)) {
         //    CancelInvoke(nameof(CamouflageProgress));
@@ -218,7 +218,7 @@ public class СuttlefishController : MonoBehaviour {
     }
 
     private void OnDrawGizmos() {
-        Gizmos.color = targetColor;
+        Gizmos.color = _targetColor;
         Gizmos.DrawWireSphere(transform.position, OVERLAP_RADIUS);
     }
 }

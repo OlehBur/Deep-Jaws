@@ -94,6 +94,30 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         _perLevel = _enemyPoolComp.GetLength(1);
     }
 
+    public void FixedTick() {
+        foreach (var (level, i) in EnumerateEnemies()) {
+            FishStatsController enemyFish = _enemyPoolComp.Get(level, i);
+            if (enemyFish != null && enemyFish.gameObject.activeInHierarchy)
+                enemyFish.FixedTick();
+        }
+    }
+
+    public void Tick() {
+        foreach (var (level, i) in EnumerateEnemies()) {
+            FishStatsController enemyFish = _enemyPoolComp.Get(level, i);
+            if (enemyFish != null && enemyFish.gameObject.activeInHierarchy)
+                enemyFish.Tick();
+        }
+    }
+
+    public void LateTick() {
+        foreach (var (level, i) in EnumerateEnemies()) {
+            FishStatsController enemyFish = _enemyPoolComp.Get(level, i);
+            if (enemyFish != null && enemyFish.gameObject.activeInHierarchy)
+                enemyFish.LateTick();
+        }
+    }
+
     public void SetSpawnPoints(Transform weakFishSpawnPointsParent, Transform strongFishSpawnPointsParent, Transform sharkSpawnPointsParent) {
         _weakFishSpawnPointsParent = weakFishSpawnPointsParent;
         _strongFishSpawnPointsParent = strongFishSpawnPointsParent;

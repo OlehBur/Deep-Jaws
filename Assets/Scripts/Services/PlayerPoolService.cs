@@ -81,6 +81,21 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         }
     }
 
+    public void Tick() {
+        if (PlayerCurrentFish.IsActive)
+            PlayerCurrentFish.Tick();
+    }
+
+    public void FixedTick() {
+        if (PlayerCurrentFish.IsActive)
+            PlayerCurrentFish.FixedTick();
+    }
+
+    public void LateTick() {
+        if (PlayerCurrentFish.IsActive)
+            PlayerCurrentFish.LateTick();
+    }
+
 #if !UNITY_STANDALONE_WIN
     void PlayerRespawnHandler() =>
         RespawnPlayer(true, false);
@@ -206,7 +221,7 @@ public class PlayerPoolService : PoolServise, IPlayerFishPoolService {
         if (isDie) {//apply shield effect after every player death
 
             //playerEffectManager.SetEffectInQueue(FishEffectType.Shield, GameStaticInfo.PLAYER_INIT_SHIELD_DURATION);
-#if UNITY_ANDROID 
+#if UNITY_ANDROID
             _gpgManager.OnTriggerAchievement(GPGSIds.achievement_here_we_go_again);
 #endif
         }

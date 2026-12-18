@@ -1,17 +1,25 @@
 using UnityEngine;
-using VContainer;
 
 
 
 //only for scale animation during a poison attack
-public class HydraController : MonoBehaviour {
+public class HydraController : BaseController {
     [SerializeField] Animator animator;
 
     private const string ANIMATION_NAME = "HydraBite";
 
-    [Inject] private readonly IAudioPlayService _audioManager;
-    [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
+    private IAudioPlayService _audioManager;
+    private ISpawnOrchestrator _spawnOrchestrator;
 
+
+    public void Init(IAudioPlayService audioManager, ISpawnOrchestrator spawnOrchestrator) {
+        _audioManager = audioManager;
+        _spawnOrchestrator = spawnOrchestrator;
+    }
+
+    public override void Tick() {
+        // No implementation needed for Tick in this controller
+    }
 
     private void OnTriggerEnter(Collider other) {
         if (other.attachedRigidbody == null)

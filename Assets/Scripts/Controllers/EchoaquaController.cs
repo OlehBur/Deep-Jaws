@@ -1,9 +1,10 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using VContainer;
 
-public class EchoaquaController : MonoBehaviour {
+
+
+public class EchoaquaController : BaseController {
     [SerializeField] Image echoaquaShaderImg;
     [SerializeField] GameObject vibrissaeColliders;
     [SerializeField] GameObject lightsVibrissaeParent;
@@ -21,18 +22,21 @@ public class EchoaquaController : MonoBehaviour {
     private static readonly int ProgressShaderID = Shader.PropertyToID("_Progress");
     private static readonly int ScanPosNormalizeShaderID = Shader.PropertyToID("_ScanPosNormalize");
 
-    [Inject] private readonly IAudioPlayService _audioManager;
+    private IAudioPlayService _audioManager;
     private readonly WaitForSecondsRealtime _waitForScanPreview = new(SCAN_PREVIEW_TIME);
 
     private float _cooldownTimer = 0f;
     private Coroutine _echoCoroutine;
     private Material _echoaquaShader;
 
-    private void Start() {
+
+    public void Init(IAudioPlayService audioManager) {
+        _audioManager = audioManager;
+
         _echoaquaShader = echoaquaShaderImg.material;
     }
 
-    private void Update() {
+    public override void Tick() {
         if (!vibrissaeColliders.activeInHierarchy) {
             _cooldownTimer += DJTime.UnscaledDeltaTime;
 

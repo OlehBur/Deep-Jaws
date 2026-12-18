@@ -17,6 +17,9 @@ public class FishStatsController : MonoBehaviour {
     [field: SerializeField] public Transform RotationTransform { get; private set; }
     [SerializeField] Rigidbody rb;
 
+    [SerializeField] FishController controller;
+    [SerializeField] EffectManager effectManager;
+
     [Inject] private readonly ISanctuariesManager _sanctuariesManager;
     [Inject] private readonly IGPGManager _gpgManager;
 
@@ -88,6 +91,18 @@ public class FishStatsController : MonoBehaviour {
         OnHealthChanged?.Invoke();
         OnProgressChanged?.Invoke(new());
         UpdateGrowSize();
+    }
+
+    public void Tick() {
+        effectManager.Tick();
+    }
+
+    public void FixedTick() {
+        controller.FixedTick();
+    }
+
+    public void LateTick() {
+        controller.LateTick();
     }
 
     //[SerializeField] FishControl fc;

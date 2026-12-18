@@ -123,8 +123,8 @@ public class JellyfishController : MonoBehaviour {
         }
 
         //next point if already arrive
-        Vector2 horizPos = new Vector2(trans.position.x, trans.position.z);
-        Vector2 horizTargetPos = new Vector2(target.position.x, target.position.z);
+        Vector2 horizPos = new(trans.position.x, trans.position.z);
+        Vector2 horizTargetPos = new(target.position.x, target.position.z);
         if (Vector2.Distance(horizPos, horizTargetPos) < MOVEMENT_EPSILON)
             currentPoint = (currentPoint + 1) % waypoints.childCount;
     }

@@ -61,7 +61,7 @@ public class EffectManager : MonoBehaviour {
     }
 
     // effects update timers
-    private void Update() {
+    public void Tick() {
         foreach (FishEffectType type in AllEffectTypes)
             if (IsEffectActive(type))
                 ActiveEffects[type].UpdateTimer();

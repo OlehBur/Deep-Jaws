@@ -13,6 +13,7 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
     private FishStatsController[] _pufferfishPoolComp;
     private FishStatsController[] _cuttlefishPoolComp;
     private FishStatsController[] _dartfishPoolComp;
+    private СuttlefishController[] _cuttlefishControllerPool;
     private Transform _weakFishSpawnPointsParent;
     private Transform _strongFishSpawnPointsParent;
     private Transform _sharkSpawnPointsParent;
@@ -68,6 +69,7 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
         _pufferfishPoolComp = new FishStatsController[GameStaticInfo.PUFFERFISH_SPAWN_COUNT];
         _cuttlefishPool = new GameObject[GameStaticInfo.CUTTLEFISH_SPAWN_COUNT];
         _cuttlefishPoolComp = new FishStatsController[GameStaticInfo.CUTTLEFISH_SPAWN_COUNT];
+        _cuttlefishControllerPool = new СuttlefishController[GameStaticInfo.CUTTLEFISH_SPAWN_COUNT];
         _dartfishPool = new GameObject[GameStaticInfo.DARTFISH_SPAWN_COUNT];
         _dartfishPoolComp = new FishStatsController[GameStaticInfo.DARTFISH_SPAWN_COUNT];
 
@@ -95,6 +97,50 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
         _sharkSpawnPointsParent = sharkSpawnPointsParent;
         _pufferfishPointsParent = pufferfishPointsParent;
         _cuttlefishPointsParent = cuttlefishPointsParent;
+    }
+
+    public void Tick() {
+        for (int i = 0; i < _cuttlefishControllerPool.Length; i++)
+            if (_cuttlefishPool[i].activeInHierarchy)
+                _cuttlefishPoolComp[i].Tick();
+
+        for (int i = 0; i < _dartfishPoolComp.Length; i++)
+            if (_dartfishPool[i].activeInHierarchy)
+                _dartfishPoolComp[i].Tick();
+
+        for (int i = 0; i < _pufferfishPoolComp.Length; i++)
+            if (_pufferfishPool[i].activeInHierarchy)
+                _pufferfishPoolComp[i].Tick();
+    }
+
+    public void FixedTick() {
+        for (int i = 0; i < _cuttlefishControllerPool.Length; i++)
+            if (_cuttlefishPool[i].activeInHierarchy) {
+                _cuttlefishControllerPool[i].FixedTick();
+                _cuttlefishPoolComp[i].FixedTick();
+            }
+
+        for (int i = 0; i < _dartfishPoolComp.Length; i++)
+            if (_dartfishPool[i].activeInHierarchy)
+                _dartfishPoolComp[i].FixedTick();
+
+        for (int i = 0; i < _pufferfishPoolComp.Length; i++)
+            if (_pufferfishPool[i].activeInHierarchy)
+                _pufferfishPoolComp[i].FixedTick();
+    }
+
+    public void LateTick() {
+        for (int i = 0; i < _cuttlefishControllerPool.Length; i++)
+            if (_cuttlefishPool[i].activeInHierarchy)
+                _cuttlefishPoolComp[i].LateTick();
+
+        for (int i = 0; i < _dartfishPoolComp.Length; i++)
+            if (_dartfishPool[i].activeInHierarchy)
+                _dartfishPoolComp[i].LateTick();
+
+        for (int i = 0; i < _pufferfishPoolComp.Length; i++)
+            if (_pufferfishPool[i].activeInHierarchy)
+                _pufferfishPoolComp[i].LateTick();
     }
 
     public FishStatsController RentFish(FishLevel level, Vector3 pos, float progress) {
@@ -153,6 +199,9 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
             if (inst.TryGetComponent(out FishAnim anim))
                 anim.Init();
 
+            if (stats.Level == FishLevel.Cuttlefish && inst.TryGetComponent(out СuttlefishController cuttleController))
+                _cuttlefishControllerPool[i] = cuttleController;
+
             pool[i] = inst;
             compPool[i] = stats;
             inst.SetActive(false);
@@ -178,28 +227,12 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
     /// <param name="playerLvl"></param>
     /// <returns></returns>
     Transform GetRandSpawnPointsByFishLevel(FishLevel playerLvl) {
-        Transform spawnPoints;
-
-        switch (playerLvl) {
-            case FishLevel.SeaBass:
-            case FishLevel.Mackerel:
-            spawnPoints = _weakFishSpawnPointsParent;
-            break;
-            case FishLevel.Moray:
-            case FishLevel.Lionfish:
-            case FishLevel.Barracuda:
-            spawnPoints = _strongFishSpawnPointsParent;
-            break;
-            case FishLevel.HammerShark:
-            case FishLevel.TigerShark:
-            case FishLevel.WhiteShark:
-            spawnPoints = _sharkSpawnPointsParent;
-            break;
-            default:
-            spawnPoints = _weakFishSpawnPointsParent;
-            break;
-        }
-
+        Transform spawnPoints = playerLvl switch {
+            FishLevel.SeaBass or FishLevel.Mackerel => _weakFishSpawnPointsParent,
+            FishLevel.Moray or FishLevel.Lionfish or FishLevel.Barracuda => _strongFishSpawnPointsParent,
+            FishLevel.HammerShark or FishLevel.TigerShark or FishLevel.WhiteShark => _sharkSpawnPointsParent,
+            _ => _weakFishSpawnPointsParent,
+        };
         return spawnPoints;
     }
 
@@ -275,7 +308,7 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
     }
 
     private void DeactivateRespawnPrefab(GameObject prefab, FishLevel level) {
-        int visIndex = 0;
+        int visIndex;
         //if (isPlayer)
         //Debug.LogWarning("Player died on level: " + level);
 
@@ -305,7 +338,6 @@ public class PermamentPoolService : PoolServise, IPermamentFishPoolService {
     }
 
     public bool TryGetFish(GameObject fishObject, out FishStatsController fish) {
-        fish = null;
         if (TryGetPermamentFish(_pufferfishPool, _pufferfishPoolComp, fishObject, out fish)
             || TryGetPermamentFish(_dartfishPool, _dartfishPoolComp, fishObject, out fish)
             || TryGetPermamentFish(_cuttlefishPool, _cuttlefishPoolComp, fishObject, out fish))
