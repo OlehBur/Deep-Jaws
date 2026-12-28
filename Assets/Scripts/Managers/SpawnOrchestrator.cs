@@ -225,7 +225,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
         FishVFX bubbleType = isDie ? FishVFX.DeadBubblesParticle : FishVFX.BubblesLvlUp;
 
         _vfxPoolManager.ActivateObjectFromPool(bubbleType, fishPoolParent,
-            playerFish.transform.localPosition, Vector3.one, Quaternion.identity);
+            playerFish.transform.position, Vector3.one, Quaternion.identity);
 
         _audioPlayService.PlayVFX(VFX_clip.Respawn);
     }
@@ -233,9 +233,9 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     void EnemyFishSpawnDeadParticles(FishStatsController currentFish) {
         if (currentFish.IsVisible) {
             _vfxPoolManager.ActivateObjectFromPool(FishVFX.SkeletonParticle, fishPoolParent,
-                currentFish.transform.localPosition, Vector3.one, Quaternion.identity);
+                currentFish.transform.position, Vector3.one, Quaternion.identity);
             _vfxPoolManager.ActivateObjectFromPool(FishVFX.DeadBubblesParticle,
-                fishPoolParent, currentFish.transform.localPosition, Vector3.one, Quaternion.identity);
+                fishPoolParent, currentFish.transform.position, Vector3.one, Quaternion.identity);
         }
     }
 

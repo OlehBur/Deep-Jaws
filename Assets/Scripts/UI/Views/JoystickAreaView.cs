@@ -25,53 +25,53 @@ public class JoystickAreaView : MonoBehaviour, IPointerDownHandler, IDragHandler
 
     public void OnPointerDown(PointerEventData eventData) {
 #if !UNITY_STANDALONE_WIN
-        //if (GameStaticInfo.IsRunningOnPlayGamesPC()) {
-        //convert click pos to area pos
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+        if (!GameManager.IsRunOnPC) {
+            //convert click pos to area pos
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 touchArea,
                 eventData.position,
                 eventData.pressEventCamera,
                 out Vector2 localPoint
             );
 
-        //center to click pos
-        joystickBackgr.anchoredPosition = localPoint;
-        if (SettingsWnd.IsAutoHideUI)
-            joystickBackgr.gameObject.SetActive(true);
+            //center to click pos
+            joystickBackgr.anchoredPosition = localPoint;
+            if (SettingsWnd.IsAutoHideUI)
+                joystickBackgr.gameObject.SetActive(true);
 
-        //reset handler
-        handle.anchoredPosition = Vector2.zero;
-        JoyAxis.Axis = Vector2.zero;
+            //reset handler
+            handle.anchoredPosition = Vector2.zero;
+            JoyAxis.Axis = Vector2.zero;
 
-        //UpdateJoystick(eventData);
-        //Debug.Log("Click");
-        //}
+            //Debug.Log("Click");
+            //}
+        }
 #endif
     }
 
     public void OnDrag(PointerEventData eventData) {
 #if !UNITY_STANDALONE_WIN
-        //if (GameStaticInfo.IsRunningOnPlayGamesPC()) {
-        //cals fing offset relat to new joystick center
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-        joystickBackgr,
-        eventData.position,
-        eventData.pressEventCamera,
-        out Vector2 handlePos
-    );
+        if (!GameStaticInfo.IsRunningOnPlayGamesPC()) {
+            //cals fing offset relat to new joystick center
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                joystickBackgr,
+                eventData.position,
+                eventData.pressEventCamera,
+                out Vector2 handlePos
+            );
 
-        Vector2 clamped = Vector2.ClampMagnitude(handlePos, maxRadius);
-        handle.anchoredPosition = clamped;
+            Vector2 clamped = Vector2.ClampMagnitude(handlePos, maxRadius);
+            handle.anchoredPosition = clamped;
 
-        JoyAxis.Axis = clamped / maxRadius;
+            JoyAxis.Axis = clamped / maxRadius;
 
-        if (JoyAxis.IsReset) {
-            eventData.pointerDrag = null;
-            JoyAxis.IsReset = false;
+            if (JoyAxis.IsReset) {
+                eventData.pointerDrag = null;
+                JoyAxis.IsReset = false;
+            }
+
+            //Debug.Log($"Drag pos: {JoyAxis.Axis}");
         }
-
-        //Debug.Log($"Drag pos: {JoyAxis.Axis}");
-        //}
 #endif
     }
 

@@ -30,6 +30,7 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     public bool IsInitialSpawnCompleted { get; private set; } = false;
 
     private readonly IPlayerFishPoolService _playerPoolProvider;
+    private readonly List<Transform> _allSpawnPoints = new();
 
     private static readonly float[] SPAWN_WEIGHTS_EASY = { .5f, .35f, .15f };
     private static readonly float[] SPAWN_WEIGHTS_EASY_START = { .65f, .33f, .02f };
@@ -122,6 +123,18 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         _weakFishSpawnPointsParent = weakFishSpawnPointsParent;
         _strongFishSpawnPointsParent = strongFishSpawnPointsParent;
         _sharkSpawnPointsParent = sharkSpawnPointsParent;
+
+        _allSpawnPoints.Clear();
+        AddChildrenToList(_weakFishSpawnPointsParent);
+        AddChildrenToList(_strongFishSpawnPointsParent);
+        AddChildrenToList(_sharkSpawnPointsParent);
+    }
+
+    private void AddChildrenToList(Transform parent) {
+        if (parent == null)
+            return;
+        for (int i = 0; i < parent.childCount; i++)
+            _allSpawnPoints.Add(parent.GetChild(i));
     }
 
     public void InitialSpawnPrefabs() {
@@ -171,11 +184,10 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
     }
 
     public bool IsSpawnPointsValid() {
-        if (_weakFishSpawnPointsParent == null || _sharkSpawnPointsParent == null || _sharkSpawnPointsParent == null) {
-            Debug.LogWarning("Spawn points are not initialized! It is not possible to select spawn positions; call SetSpawnPoints() to resolve the issue.");
+        if (_weakFishSpawnPointsParent == null || _strongFishSpawnPointsParent == null || _sharkSpawnPointsParent == null) {
+            Debug.LogWarning("Spawn points are not initialized! Call SetSpawnPoints() to resolve the issue.");
             return false;
         }
-
         return true;
     }
 
@@ -184,36 +196,77 @@ public class EnemyPoolService : PoolServise, IEnemyFishPoolService {
         const float SPAWN_POINTS_WEIGHT = 0.33f; //to get index in range [0; 2] for spawn points
         const float WEIGHT_FIXER = 0.01f; //to control some fish spawn points distribution
         int currentSpawnPointIndex = (int)((int)lvl * SPAWN_POINTS_WEIGHT + WEIGHT_FIXER);
-        float distanceToPlayer;
 
         if (!IsSpawnPointsValid())
             return Vector3.zero;
 
-        Vector3 playerPos = _playerPoolProvider.PlayerCurrentFish.transform.position;
-        Transform spawnPoints = currentSpawnPointIndex switch {
+        Transform preferredPoints = currentSpawnPointIndex switch {
             0 => _weakFishSpawnPointsParent,
             1 => _strongFishSpawnPointsParent,
             2 => _sharkSpawnPointsParent,
             _ => _weakFishSpawnPointsParent
         };
 
-        int pointsMaxInd = spawnPoints.childCount - 1;
-        int index = (int)(UnityEngine.Random.value * pointsMaxInd);
-        if (isRandomPos) //initial spawn in random position
-            return spawnPoints.GetChild(index).position + GameStaticInfo.RandomXZOffset();
-
-        //rand spawn position farthest from player by distance
-        for (int i = 0; i <= pointsMaxInd; i++) {//max attempts to find suitable spawn point
-            index = (int)(UnityEngine.Random.value * pointsMaxInd);
-            distanceToPlayer = Vector3.Distance(playerPos, spawnPoints.GetChild(index).position);
-
-            if (distanceToPlayer < GameStaticInfo.PLAYER_MAX_DISTANCE_VIEW)
-                continue;
-
-            return spawnPoints.GetChild(index).position + GameStaticInfo.RandomXZOffset();
+        if (isRandomPos || _playerPoolProvider.PlayerCurrentFish == null) {
+            int randIdx = UnityEngine.Random.Range(0, preferredPoints.childCount);
+            return preferredPoints.GetChild(randIdx).position + GameStaticInfo.RandomXZOffset();
         }
 
-        return spawnPoints.GetChild(index).position + GameStaticInfo.RandomXZOffset();
+        Vector3 playerPos = _playerPoolProvider.PlayerCurrentFish.transform.position;
+        float minDist = GameStaticInfo.PLAYER_MAX_DISTANCE_VIEW;
+        float maxDist = GameStaticInfo.PLAYER_MAX_DISTANCE_ACTIVITY;
+
+        //in target biome aroind player
+        if (TryFindPointInRing(preferredPoints, playerPos, minDist, maxDist, 20, out Vector3 foundPos)) 
+            return foundPos;
+
+        // Fallback, if plauer far from target biome - get any near point
+        if (TryFindPointInRing(_allSpawnPoints, playerPos, minDist, maxDist, 30, out foundPos)) 
+            return foundPos;
+
+        //in some alien case - absolutely randiom
+        int fallbackIdx = UnityEngine.Random.Range(0, _allSpawnPoints.Count);
+        return _allSpawnPoints[fallbackIdx].position + GameStaticInfo.RandomXZOffset();
+    }
+
+    private bool TryFindPointInRing(Transform pointsParent, Vector3 center, float minDist, float maxDist, int attempts, out Vector3 result) {
+        result = Vector3.zero;
+        int count = pointsParent.childCount;
+        if (count == 0)
+            return false;
+
+        float minSqr = minDist * minDist;
+        float maxSqr = maxDist * maxDist;
+
+        for (int i = 0; i < attempts; i++) {
+            Vector3 pos = pointsParent.GetChild(UnityEngine.Random.Range(0, count)).position;
+            float distSqr = (pos - center).sqrMagnitude;
+            if (distSqr >= minSqr && distSqr <= maxSqr) {
+                result = pos + GameStaticInfo.RandomXZOffset();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool TryFindPointInRing(List<Transform> pointsList, Vector3 center, float minDist, float maxDist, int attempts, out Vector3 result) {
+        result = Vector3.zero;
+        int count = pointsList.Count;
+        if (count == 0)
+            return false;
+
+        float minSqr = minDist * minDist;
+        float maxSqr = maxDist * maxDist;
+
+        for (int i = 0; i < attempts; i++) {
+            Vector3 pos = pointsList[UnityEngine.Random.Range(0, count)].position;
+            float distSqr = (pos - center).sqrMagnitude;
+            if (distSqr >= minSqr && distSqr <= maxSqr) {
+                result = pos + GameStaticInfo.RandomXZOffset();
+                return true;
+            }
+        }
+        return false;
     }
 
     GameObject GetFishFromPool(FishLevel level, out int index) {

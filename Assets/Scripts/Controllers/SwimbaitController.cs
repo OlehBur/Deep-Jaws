@@ -93,7 +93,7 @@ public class SwimbaitController : MonoBehaviour {
         //chance = 1f;
         //Debug.LogWarning("Bait brake chance always 100%");
 
-        Debug.LogWarning($"Current chance: {chance}/{targetChance}");
+        //Debug.LogWarning($"Current chance: {chance}/{targetChance}");
 
         return chance >= targetChance;
     }

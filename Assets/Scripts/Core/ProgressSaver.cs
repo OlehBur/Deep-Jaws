@@ -88,7 +88,7 @@ public class SettingsData : IData {
 
     //language & ui
     public bool autoUI = true;
-    public int language = GameStaticInfo.SETTINGS_DEFAULT_LANGUAGE;
+    public int language = (int)Settings_LocalizationID.None;//-1
 }
 
 public class WorldData : IData {

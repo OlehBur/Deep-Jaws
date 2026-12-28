@@ -87,8 +87,10 @@ public struct PurchasedSkins {
         };
 }
 public enum Settings_LocalizationID {
+    None = -1,
     English = 0,
-    Ukrainian = 1
+    Ukrainian = 1,
+    German = 2,
 }
 public enum GraphicPresetType {
     Brick, Low, Standart, High, Max,
@@ -139,11 +141,11 @@ public static class GameStaticInfo {
     public const float HORIZONTAL_SPAWN_MAX_OFFSET = 6f;
     public const float FISH_SPAWN_HEINGT = 1.78f;
     public static readonly Vector3 PLAYER_INIT_SPAWN_POS = new(2.41f, FISH_SPAWN_HEINGT, 2.83f);
-    public const int PUFFERFISH_SPAWN_COUNT = 30;
-    public const int CUTTLEFISH_SPAWN_COUNT = 45;
-    public const int DARTFISH_SPAWN_COUNT = 54;
-    public const int ENEMY_POOL_SIZE = 15;
-    public const int WORLD_ENEMY_NODES_COUNT = 90;
+    public const int PUFFERFISH_SPAWN_COUNT = 10;
+    public const int CUTTLEFISH_SPAWN_COUNT = 16;
+    public const int DARTFISH_SPAWN_COUNT = 30;
+    public const int ENEMY_POOL_SIZE = 25;
+    public const int WORLD_ENEMY_NODES_COUNT = 70;
     public const int PLAYER_POOL_SIZE = (int)MAX_FISH_LEVEL;//1....8 -> 8 witout crab
     public const int ENEMY_LEVELS_POOL_SIZE = (int)MAX_FISH_LEVEL + 1;//0....8 -> 9 
 
@@ -452,9 +454,8 @@ public static class GameStaticInfo {
 
 
     public static bool IsRunningOnPlayGamesPC() {
-#if UNITY_ANDROID && !UNITY_EDITOR
-    try
-    {
+#if UNITY_ANDROID && !UNITY_EDITOR//!UNITY_STANDALONE_WIN
+        try {
         using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
         {
             using (AndroidJavaObject currentActivity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))

@@ -23,24 +23,24 @@ public class SprintAreaView : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
     public void OnPointerDown(PointerEventData eventData) {
 #if !UNITY_STANDALONE_WIN
-        //if (GameStaticInfo.IsRunningOnPlayGamesPC()) {
-        //convert click pos to area pos
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            area,
-            eventData.position,
-            eventData.pressEventCamera,
-            out Vector2 localPoint
-        );
+        if (!GameManager.IsRunOnPC) {
+            //convert click pos to area pos
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                area,
+                eventData.position,
+                eventData.pressEventCamera,
+                out Vector2 localPoint
+            );
 
-        //center to click pos
-        sprintButtonRect.anchoredPosition = localPoint;
+            //center to click pos
+            sprintButtonRect.anchoredPosition = localPoint;
 
-        if (sprintB.interactable)
-            sprintB.onClick.Invoke();
+            if (sprintB.interactable)
+                sprintB.onClick.Invoke();
 
-        if (SettingsWnd.IsAutoHideUI)
-            sprintB.gameObject.SetActive(true);
-        //}
+            if (SettingsWnd.IsAutoHideUI)
+                sprintB.gameObject.SetActive(true);
+        }
 #endif
     }
 

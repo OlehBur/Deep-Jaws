@@ -122,13 +122,14 @@ public class PlayerUIController : MonoBehaviour {
     void Update() {
         SprintButtonBehaviour();
 
-        //if (GameManager.IsRunOnPC)
+        if (GameManager.IsRunOnPC)
+            WASD_MovingBehaviour();
 #if UNITY_STANDALONE_WIN
         WASD_MovingBehaviour();
 #endif
     }
 
-#if UNITY_STANDALONE_WIN
+    //#if UNITY_STANDALONE_WIN
     void WASD_MovingBehaviour() {
         if (Keyboard.current == null || GameManager.IsGamePaused)
             return;
@@ -136,7 +137,7 @@ public class PlayerUIController : MonoBehaviour {
         Vector2 moveInput = moveAction.action.ReadValue<Vector2>();
         JoyAxis.Axis = moveInput.normalized; // set the joystick axis to the normalized input vector
     }
-#endif
+    //#endif
 
     void UpdateProgressBar(ProgressEventArgs args = null) {
         int lvlProgress = (int)(_playerFish.Progress * GameStaticInfo.PERCENT_MULTIPLIER);
@@ -195,13 +196,10 @@ public class PlayerUIController : MonoBehaviour {
         sprintProgressPC.offsetMax = new Vector2(-targetHalf, sprintProgressPC.offsetMax.y);//right
     }
 
-
-
     void ActivateDamageOverlay() {
         _audioManager.PlayVFX(VFX_clip.Damage);
         _effectsVisualizationService.ActivateDamageVisualization();
     }
-
 
     void PlayerReConnect(FishStatsController fish, bool isDie) {
         //Debug.LogWarning("PlayerRespawn");

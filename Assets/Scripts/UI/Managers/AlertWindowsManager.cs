@@ -43,17 +43,17 @@ public class AlertWindowsManager : MonoBehaviour, IAlertWindowsManager {
     private Action _confirmExitGameAction;
 
 
-    private void Awake() {
-        AccountData accountData = ProgressSaver.IsAccountDataExist ?
-    ProgressSaver.LoadAccountData() : new AccountData();
+    //private void Awake() {
+    //    AccountData accountData = ProgressSaver.IsAccountDataExist ?
+    //ProgressSaver.LoadAccountData() : new AccountData();
 
-        if (accountData.firstOpenUpd_1_8 && newUpdWnd != null) {
-            Debug.Log("Confirmed first open on New Update 1.7");
-            ActivateNewUpdWnd(true);
-            accountData.firstOpenUpd_1_8 = false;
-            ProgressSaver.SaveData(accountData);
-        }
-    }
+    //if (accountData.firstOpenUpd_1_8 && newUpdWnd != null) {
+    //    Debug.Log("Confirmed first open on New Update 1.7");
+    //    ActivateNewUpdWnd(true);
+    //    accountData.firstOpenUpd_1_8 = false;
+    //    ProgressSaver.SaveData(accountData);
+    //}
+    //}
 
     public void NewGameConfirmTrigger() {
         _confirmNewGameAction?.Invoke();

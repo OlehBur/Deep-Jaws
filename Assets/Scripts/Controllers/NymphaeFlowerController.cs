@@ -61,7 +61,8 @@ public class NymphaeFlowerController : EffectPlantBase {
             return;
 
         //Debug.LogWarning("ACTivate pearl " + gameObject.name);
-        animator.Play(FLOWER_ANIM_NAME);
+        if (animator != null)
+            animator.Play(FLOWER_ANIM_NAME);
         ActivateLockTriggerStage(true);
     }
 }

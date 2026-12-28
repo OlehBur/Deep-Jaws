@@ -143,9 +143,11 @@ public class SanctuaryVisualizeWnd : MonoBehaviour {
         _selectedBiome.OnStartUpgrade();
 
         //_selectedBiome.BoostResearch();
+        //Debug.LogWarning("ACtivate one click research");
+        
         //if (_selectedBiome.Level == _selectedBiome.Info.MaxLevel)
         //    biomeUIContainer.reseachButton.gameObject.SetActive(false);
-        //Debug.LogWarning("ACtivate one click research");
+
 
         UpdateResearchProgress(_selectedBiome.Info.Type, _selectedBiome.TimeToUpgrade);
     }

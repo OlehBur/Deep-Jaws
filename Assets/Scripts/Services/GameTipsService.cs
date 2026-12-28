@@ -64,7 +64,10 @@ public class GameTipsService : MonoBehaviour, IGameTip {
 
     public void OnControllTip() {
 #if !UNITY_STANDALONE_WIN
-        ActivateStage(TipType.ControllMobile, _worldData.isControllTipShowed);
+        if (GameManager.IsRunOnPC)
+            ActivateStage(TipType.ControllPC, _worldData.isControllTipShowed);
+        else
+            ActivateStage(TipType.ControllMobile, _worldData.isControllTipShowed);
 #else
         ActivateStage(TipType.ControllPC, _worldData.isControllTipShowed);
 #endif

@@ -56,6 +56,11 @@ public class SettingsWnd : WindowBase, ISettingsController {
                       ? ProgressSaver.LoadSettingsData()
                       : new SettingsData();
 
+        if (savedSettings.language < 0) {
+            savedSettings.language = GetDefaultSystemLanguageIndex();
+            ProgressSaver.SaveData(savedSettings);
+        }
+
         IsAutoHideUI = savedSettings.autoUI;
 
         QualitySettings.vSyncCount = 0;
@@ -98,6 +103,13 @@ public class SettingsWnd : WindowBase, ISettingsController {
         ProgressSaver.SaveData(settingsData);
     }
 
+    public static int GetDefaultSystemLanguageIndex() {
+        return Application.systemLanguage switch {
+            SystemLanguage.Ukrainian => (int)Settings_LocalizationID.Ukrainian, // 1
+            SystemLanguage.German => (int)Settings_LocalizationID.German,    // 2
+            _ => (int)Settings_LocalizationID.English    // 0
+        };
+    }
 
     void InitListeners() {
         MasterSlider.onValueChanged.AddListener(value =>
@@ -130,6 +142,13 @@ public class SettingsWnd : WindowBase, ISettingsController {
         }
 
         if (LanguageDropdown != null) {
+            int langIndex = savedSettings.language;
+            if (langIndex < 0) {
+                langIndex = GetDefaultSystemLanguageIndex();
+                savedSettings.language = langIndex;
+                ProgressSaver.SaveData(savedSettings);
+            }
+
             _previousLocaleIndex = savedSettings.language;
             LanguageDropdown.onValueChanged.RemoveAllListeners();
             LanguageDropdown.value = _previousLocaleIndex;
