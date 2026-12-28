@@ -80,14 +80,6 @@ public class SettingsWnd : WindowBase, ISettingsController {
     protected override void OpenInternal() =>
         RefreshUIValues();
 
-    void Start() {
-        SettingsData data = ProgressSaver.LoadSettingsData();
-
-        MasterSlider.value = data.volume_master;
-        MusicSlider.value = data.volume_music;
-        SfxSlider.value = data.volume_sfx;
-    }
-
     private void OnDisable() {
         SaveAudioData();
     }
@@ -176,6 +168,10 @@ public class SettingsWnd : WindowBase, ISettingsController {
             InitShadowResolution();
             ShadowResolution.SetValueWithoutNotify(savedSettings.shadow_resolution);
         }
+
+        MasterSlider.value = savedSettings.volume_master;
+        MusicSlider.value = savedSettings.volume_music;
+        SfxSlider.value = savedSettings.volume_sfx;
     }
 
     private void InitShadowResolution() {

@@ -7,7 +7,7 @@ using VContainer;
 /// </summary>
 public class EnemyDetector : MonoBehaviour {
     [SerializeField] GameObject pointer;
-    
+
     //inject via IOresolver
     [Inject] private readonly IGameTip _gameTips;
     [Inject] private readonly ISpawnOrchestrator _spawnOrchestrator;
@@ -15,59 +15,66 @@ public class EnemyDetector : MonoBehaviour {
 
     private const float DETECTOR_RADIUS_MULTIPLIER = 1.8f; // multiplier for the detector radius to give the player a little advantage
 
-    private Collider[] _colliders = new Collider[5];
+    private readonly Collider[] _colliders = new Collider[35];
 
 
-    private float GetDetectorRadius() => (_playerPoolService.PlayerCurrentFish != null) ?
+    private float GetDetectorRadius() => (_playerPoolService.PlayerCurrentFish == null) ?
     18f : _playerPoolService.PlayerCurrentFish.DefaultInfo.ResponseRadius * DETECTOR_RADIUS_MULTIPLIER;//a value larger than the maximum response radius in the some fishes (12), to give the player a little advantage)))
 
     void Update() {
-        if (_playerPoolService.PlayerCurrentFish!= null && _playerPoolService.PlayerCurrentFish.IsActive) {
-            FishStatsController playerFish = _playerPoolService.PlayerCurrentFish;
-            float minDistance = GetDetectorRadius();
-            int cnt = Physics.OverlapSphereNonAlloc(playerFish.transform.position, minDistance, _colliders, GameStaticInfo.EntityLayerMask);
-            
-            if (cnt > 0) {
-                Vector3 closestEnemyPos = Vector3.zero;
-                FishStatsController enemyFish = null;
+        FishStatsController playerFish = _playerPoolService.PlayerCurrentFish;
+        if (playerFish == null || !playerFish.IsActive)
+            return;
 
-                for (int i = 0; i < cnt; i++) {
-                    if (_colliders[i] == null)
-                        continue;
+        float detectorRadius = GetDetectorRadius();
+        float minDistanceSqr = detectorRadius * detectorRadius;
+        Vector3 playerPos = playerFish.transform.position;
+        int cnt = Physics.OverlapSphereNonAlloc(playerPos, detectorRadius, _colliders, GameStaticInfo.EntityLayerMask);
+        Vector3 closestEnemyPos = Vector3.zero;
+        bool foundEnemy = false;
 
-                    _spawnOrchestrator.TryGetFish(_colliders[i].transform.parent.gameObject, out enemyFish);
-                    if (enemyFish == null || enemyFish == playerFish)
-                        continue;
+        for (int i = 0; i < cnt; i++) {
+            if (_colliders[i] == null)
+                continue;
 
-                    bool isLegimate = enemyFish.IsLegitimateTarget(playerFish);
-                    //Debug.Log("Danger: " + isLegimate + ", cnt targets: " + cnt);
+            GameObject rootObj = _colliders[i].attachedRigidbody != null
+                ? _colliders[i].attachedRigidbody.gameObject
+                : _colliders[i].transform.root.gameObject;
+            _spawnOrchestrator.TryGetFish(rootObj, out FishStatsController enemyFish);
+            //_spawnOrchestrator.TryGetFish(_colliders[i].transform.parent.gameObject, out FishStatsController enemyFish);
 
-                    if (isLegimate) {
-                        float distance = Vector3.Distance(playerFish.transform.position, enemyFish.transform.position);
-                        if (distance < minDistance) {
-                            minDistance = distance;
-                            closestEnemyPos = enemyFish.transform.position;
-                        }
-                    }
+            if (enemyFish == null || enemyFish == playerFish)
+                continue;
+
+            //bool isLegimate = enemyFish.IsLegitimateTarget(playerFish);
+            //Debug.Log("Danger: " + isLegimate + ", cnt targets: " + cnt);
+
+            if (enemyFish.IsLegitimateTarget(playerFish)) {
+                float distSqr = (playerPos - enemyFish.transform.position).sqrMagnitude;
+                if (distSqr < minDistanceSqr) {
+                    minDistanceSqr = distSqr;
+                    closestEnemyPos = enemyFish.transform.position;
+                    foundEnemy = true;
                 }
-
-                if (minDistance != GetDetectorRadius()) {
-                    Vector3 lookPosInHorizontal = new Vector3(closestEnemyPos.x, transform.position.y, closestEnemyPos.z);
-
-                    transform.LookAt(lookPosInHorizontal, Vector3.up);
-                    pointer.SetActive(true);
-                    _gameTips.OnEnemyTip();
-                    GameStaticInfo.IS_ENEMY_DETECTOR_ENABLED = true;
-                }
-                else {
-                    pointer.SetActive(false);
-                    GameStaticInfo.IS_ENEMY_DETECTOR_ENABLED = false;
-                }
-            }
-            else {
-                pointer.SetActive(false);
-                GameStaticInfo.IS_ENEMY_DETECTOR_ENABLED = false;
             }
         }
+
+        if (foundEnemy/*minDistance != GetDetectorRadius()*/) {
+            Vector3 lookPosInHorizontal = new(closestEnemyPos.x, transform.position.y, closestEnemyPos.z);
+
+            transform.LookAt(lookPosInHorizontal, Vector3.up);
+            pointer.SetActive(true);
+            _gameTips.OnEnemyTip();
+            GameStaticInfo.IS_ENEMY_DETECTOR_ENABLED = true;
+        }
+        else {
+            pointer.SetActive(false);
+            GameStaticInfo.IS_ENEMY_DETECTOR_ENABLED = false;
+        }
+        //else {
+        //    pointer.SetActive(false);
+        //    GameStaticInfo.IS_ENEMY_DETECTOR_ENABLED = false;
+        //}
     }
+
 }

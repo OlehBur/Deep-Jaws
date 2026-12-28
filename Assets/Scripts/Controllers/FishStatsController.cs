@@ -41,6 +41,7 @@ public class FishStatsController : MonoBehaviour {
     public bool IsActive { get; set; } = false;
     public bool IsVisible { get; set; } = false;
     public bool IsPlayer { get; set; } = false;
+    public bool IsBiteProtected { get; set; } = false;
     public bool IsAggressive { get; set; } = false;
     public bool IsCalm { get; set; } = false;
     /// <summary>
@@ -162,6 +163,11 @@ public class FishStatsController : MonoBehaviour {
     /// </summary>
     /// <param name="victim"></param>
     public void Eat(FishStatsController victim, out bool isStillAlive) {
+        if (victim.IsBiteProtected) {
+            isStillAlive = true;
+            return;
+        }
+
         float entityCeiling = (float)GameStaticInfo.MAX_FISH_LEVEL - Mathf.Abs((float)victim.Level);
         float levelSpeedProgressing = (float)/*level*/fishInfo.Level * LEVEL_EAT_DEPEND_MULTIPLIER;
         float progressDivider = MIN_PROGRESS_GAIN_MULTIPLIER * levelSpeedProgressing + entityCeiling;//abs for unbeatable fishes

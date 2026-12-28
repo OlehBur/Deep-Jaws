@@ -8,7 +8,7 @@ public class HotSpringController : BaseController {
     [SerializeField] GameObject bubbleChild;
     [SerializeField] Transform spawnPoint;
 
-    private const float MAX_SPAWN_INTERVAL = 8f; // maximum time between bubble spawns
+    private const float MAX_SPAWN_INTERVAL = 5f; // maximum time between bubble spawns
     private const float MIN_SPAWN_INTERVAL = 1.5f; // minimum time between bubble spawns
 
     private float _timeToSpawn;

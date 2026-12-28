@@ -397,7 +397,7 @@ public class FishController : MonoBehaviour, IFish {
                 if (_contactTime >= fish.DeffaultAttackTime) {//damage each second
                     _contactTime = 0f;
                     fish.Eat(other, out _);
-                    SleepPhysics();
+                    //SleepPhysics();
 
                     if (fish.IsPlayer)
                         CheckEatAchievements(other.Level);
@@ -426,9 +426,10 @@ public class FishController : MonoBehaviour, IFish {
     }
 
     void TriggerEnterStayBehavior(Collider other, bool isStayTrigger = false) {
-        if (other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD))
-            SleepPhysics();
-        else if (fish.Level > GameStaticInfo.PEACEFUL_FISH_LVL && !other.isTrigger)
+        //if (other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD))
+        //    SleepPhysics();
+        /*else*/
+        if (fish.Level > GameStaticInfo.PEACEFUL_FISH_LVL && !other.isTrigger)
             TryContactWithBehaviour(other, isStayTrigger);
     }
 

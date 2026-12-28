@@ -193,12 +193,6 @@ public class EffectManager : MonoBehaviour {
         foreach (FishEffectType type in AllEffectTypes)
             if (IsVisibleEffect(type, isUi: false))
                 SetWorldIconActive(type, false, 0f);
-        //shieldIcon.SetActive(false);
-        //stunIcon.SetActive(false);
-        //currentIcon.SetActive(false);
-        //poisonIcon.SetActive(false);
-        //bleedingIcon.SetActive(active);
-        //calmIcon.SetActive(active);
     }
 
     private void CheckAchievements() {

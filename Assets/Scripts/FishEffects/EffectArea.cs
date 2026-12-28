@@ -8,7 +8,7 @@ public class EffectArea : MonoBehaviour {
     [field: SerializeField] public Collider Collider { get; private set; }
 
     public event Action<EffectManager> OnSuccessfullyTriggered;
-    
+
     [Inject] private readonly IGPGManager _gpgManager;
 
 
@@ -17,9 +17,9 @@ public class EffectArea : MonoBehaviour {
             return;
 
         GameObject victimObj = other.attachedRigidbody.gameObject;
-        if (!other.isTrigger && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) 
+        if (!other.isTrigger && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD)
             && victimObj.TryGetComponent(out EffectManager effectManager)) { //if component on fish exists - apply effect
-           
+
             effectManager.ApplyEffect(EffectType, Duration);
             OnSuccessfullyTriggered?.Invoke(effectManager);
 
@@ -36,17 +36,21 @@ public class EffectArea : MonoBehaviour {
 
         if (!GameManager.IsGamePaused && !other.isTrigger
             && !other.CompareTag(GameStaticInfo.TAG_BUBBLESHIELD) && victimObj.TryGetComponent(out EffectManager fem)) {
-            
+
             fem.ApplyEffect(EffectType, Duration);
         }
     }
 
     void CheckPlayerEffectAchievents(FishEffectType effect) {
 #if UNITY_ANDROID 
-        if (effect == FishEffectType.Shield)
-            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_just_how_big_must_that_gum_have_been);
-        else if (effect == FishEffectType.StunInitiator)
-            _gpgManager.OnTriggerAchievement(GPGSIds.achievement_dot_dot_dot_dash_dash_dash_dot_dot_dot);
+        if (_gpgManager != null) {
+            if (effect == FishEffectType.Shield)
+                _gpgManager.OnTriggerAchievement(GPGSIds.achievement_just_how_big_must_that_gum_have_been);
+            else if (effect == FishEffectType.StunInitiator)
+                _gpgManager.OnTriggerAchievement(GPGSIds.achievement_dot_dot_dot_dash_dash_dash_dot_dot_dot);
+        }
+        else
+            Debug.LogWarning($"{gameObject.name} hasnt GPG Manager inject", gameObject);
 #endif
     }
 }

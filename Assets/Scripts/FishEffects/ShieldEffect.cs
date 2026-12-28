@@ -3,7 +3,7 @@ using UnityEngine;
 public class ShieldEffect : Effect {
     public BubbleShieldWrapper ShieldWrap { get; private set; }
 
-    private const float SHIELD_SCALE_MULTIPLIER = 1.2f;
+    private const float SHIELD_SCALE_MULTIPLIER = 1.25f;
 
     private readonly IVFXPoolService _fishAddComp;
     private readonly IAudioPlayService _audioManager;
@@ -34,7 +34,8 @@ public class ShieldEffect : Effect {
     }
 
     protected override void OnApply() {
-        //shieldObj?.SetActive(true);
+        targetFish.IsBiteProtected = true;
+
         if (_fishAddComp != null)
             ShieldWrap = _fishAddComp.ActivateShieldFromPool(_shieldParent, _shieldLocalPos);
 
@@ -43,16 +44,18 @@ public class ShieldEffect : Effect {
             targetFish.OnFishUpdateSize += UpdateShieldSize;
         }
 
-        if (_audioManager != null)
-            _audioManager.PlayVFX(VFX_clip.BubblePop);
+        //if (_audioManager != null)
+        _audioManager?.PlayVFX(VFX_clip.BubblePop);
         //Debug.Log($"{target.name} has applied Shield Effect for {duration} s.");
     }
 
     protected override void OnExpire() {
+        targetFish.IsBiteProtected = false;
+
         //Debug.Log($"{target.name} has expired Shield Effect after {duration} s.");
         _audioManager?.PlayVFX(VFX_clip.BubblePop);
-        if (ShieldWrap != null)
-            ShieldWrap.obj.SetActive(false);
+        //if (ShieldWrap != null)
+        ShieldWrap?.obj.SetActive(false);
 
         targetFish.OnFishUpdateSize -= UpdateShieldSize;
     }

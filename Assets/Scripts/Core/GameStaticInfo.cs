@@ -152,11 +152,11 @@ public static class GameStaticInfo {
     public const float PLAYER_INIT_SHIELD_DURATION = 13f; //initial shield duration after player respawn
 
     public const int SHIELDS_POOL_CNT = 3; // POOL_SIZE/4
-    public const int WHIRLE_POOL_CNT = 5;
+    public const int WHIRLE_POOL_CNT = 7;
     public const int BITE_PARTICLES_POOL_CNT = 10;
-    public const int SKELETON_PARTICLE_POOL_CNT = 5;
-    public const int DEAD_BUBBLES_POOL_CNT = 5;
-    public const int INK_PARTICLES_POOL_CNT = 5;//CUTTLEFISH_SPAWN_COUNT / 6
+    public const int SKELETON_PARTICLE_POOL_CNT = 20;
+    public const int DEAD_BUBBLES_POOL_CNT = 20;
+    public const int INK_PARTICLES_POOL_CNT = 8;//CUTTLEFISH_SPAWN_COUNT / 6
     public const int HEAL_PARTICLES_POOL_MAX_CNT = 3;
     public const int SPRINT_PARTICLES_POOL_MAX_CNT = 2;
     public const int BLEEDING_PARTICLES_POOL_MAX_CNT = 5;

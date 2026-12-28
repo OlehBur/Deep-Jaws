@@ -231,7 +231,7 @@ public class SpawnOrchestrator : MonoBehaviour, ISpawnOrchestrator {
     }
 
     void EnemyFishSpawnDeadParticles(FishStatsController currentFish) {
-        if (currentFish.IsVisible) {
+        if (currentFish.IsVisible /*&& currentFish.IsActive*/) {
             _vfxPoolManager.ActivateObjectFromPool(FishVFX.SkeletonParticle, fishPoolParent,
                 currentFish.transform.position, Vector3.one, Quaternion.identity);
             _vfxPoolManager.ActivateObjectFromPool(FishVFX.DeadBubblesParticle,
