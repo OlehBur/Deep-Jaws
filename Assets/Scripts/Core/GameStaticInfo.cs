@@ -473,6 +473,8 @@ public static class GameStaticInfo {
         UnityEngine.Debug.LogError("Помилка перевірки платформи: " + e.Message);
         return false;
     }
+#elif UNITY_STANDALONE_WIN
+    return true;
 #else
         return false;
 #endif

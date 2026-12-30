@@ -28,6 +28,7 @@ public class GPGServicesWnd : WindowBase {
         }
 #if UNITY_ANDROID
         _gpgManager.OnSignInStatusChanged += ChangeSignInColor;
+        ChangeSignInColor(_gpgManager.IsAuthenticate);
         if (kingOfDeepsObj != null)
             _gpgManager.OnLoadKingOfDeeps += KingOfDeepsUpdate;
 #endif

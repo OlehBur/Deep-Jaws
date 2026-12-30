@@ -56,17 +56,15 @@ public class PlayerUIController : MonoBehaviour {
         PlayerScoreService.OnChanged += scoreBar.UpdateScoreInfo;
         SettingsWnd.OnHudHideChanged += UpdateHUDbars;
 
-#if UNITY_STANDALONE_WIN
-        //if (GameManager.IsRunOnPC) {
-        playebleAreaUI.SetActive(false);
+        if (GameManager.IsRunOnPC) {
+            playebleAreaUI.SetActive(false);
             sprintProgressPC.transform.parent.gameObject.SetActive(true);
+        }
+        else {
+            sprintProgressPC.transform.parent.gameObject.SetActive(false);
+            playebleAreaUI.SetActive(true);
+        }
         //}
-        //else {
-#else
-        sprintProgressPC.transform.parent.gameObject.SetActive(false);
-        playebleAreaUI.SetActive(true);
-        //}
-#endif
     }
 
     void OnEnable() {

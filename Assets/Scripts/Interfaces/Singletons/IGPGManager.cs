@@ -5,6 +5,7 @@ public interface IGPGManager {
 #if UNITY_ANDROID
     event Action<string> OnLoadKingOfDeeps;
     event Action<bool> OnSignInStatusChanged;
+    bool IsAuthenticate { get; }
 #endif
 
     void OnShowAchievements();

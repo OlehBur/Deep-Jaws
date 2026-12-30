@@ -30,7 +30,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
 
     private const float WAKKE_UP_ACHIEVEMENT_TIME = 180 * 60f;
 
-    private bool isAuthenticated = false;
+    public bool IsAuthenticate { get; private set; } = false;
 
 
     void Start() {
@@ -43,7 +43,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
     public void OnShowAchievements() {
 #if UNITY_ANDROID
         ShowNoConnectionIfNeed();
-        if (!isAuthenticated) {
+        if (!IsAuthenticate) {
             Debug.LogWarning("Cannot show achievements, not authenticated.");
             return;
         }
@@ -57,7 +57,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
     public void OnShowLeaderboard() {
 #if UNITY_ANDROID
         ShowNoConnectionIfNeed();
-        if (!isAuthenticated) {
+        if (!IsAuthenticate) {
             Debug.LogWarning("Cannot show leaderboard, not authenticated.");
             return;
         }
@@ -82,7 +82,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
     }
 
     public void CheckFounderStatus(System.Action<bool> onComplete) {
-        if (!isAuthenticated) {
+        if (!IsAuthenticate) {
             Debug.Log("I can't check the status: the user is not logged in.");
             onComplete(false);
             return;
@@ -137,8 +137,8 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
             //OnLoadKingOfDeeps?.Invoke("test user");
             if (result == SignInStatus.Success) {
                 //Debug.Log("Authentication SUCCESS");
-                isAuthenticated = true;
-                OnSignInStatusChanged?.Invoke(isAuthenticated);
+                IsAuthenticate = true;
+                OnSignInStatusChanged?.Invoke(IsAuthenticate);
                 GetTop1Player();
 
                 CheckFounderStatus((isFounder) => {
@@ -159,8 +159,8 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
             }
             else {
                 Debug.Log("Authentication FAILED: " + result);
-                isAuthenticated = false;
-                OnSignInStatusChanged?.Invoke(isAuthenticated);
+                IsAuthenticate = false;
+                OnSignInStatusChanged?.Invoke(IsAuthenticate);
             }
 
             _alertWindowsManager.ActivateLoadingPanelWnd(false);
@@ -213,7 +213,7 @@ public class GPG_Manager : MonoBehaviour, IGPGManager {
     }
 
     public void GetTop1Player() {
-        if (!isAuthenticated) {
+        if (!IsAuthenticate) {
             Debug.LogWarning("Cannot show top player, you are not authenticated.");
             return;
         }

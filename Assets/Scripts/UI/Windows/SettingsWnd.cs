@@ -31,6 +31,7 @@ public class SettingsWnd : WindowBase, ISettingsController {
     public static bool IsAutoHideUI { get; private set; } = true;
     public static event Action OnHudHideChanged;
 
+    [Inject] private readonly UILocalizationInfo _localizationInfo;
     [Inject] private readonly IAudioPlayService _audioPlayService;
     [Inject] private readonly IGPGManager _gpgManager;
     private readonly List<int> _availableFpsValues = new();
@@ -187,7 +188,16 @@ public class SettingsWnd : WindowBase, ISettingsController {
     }
 
     private void InitGraphicPresets() {
-        string[] presetsTitles = Enum.GetNames(typeof(GraphicPresetType));
+        string[] presetsTitles = 
+            new[] {
+                _localizationInfo.BrickPreset.GetLocalizedString(),
+                _localizationInfo.LowPreset .GetLocalizedString(),
+                _localizationInfo.StandartPreset .GetLocalizedString(),
+                _localizationInfo.HighPreset .GetLocalizedString(),
+                _localizationInfo.MaxPreset.GetLocalizedString(),
+                _localizationInfo.CustomPreset.GetLocalizedString()
+            };
+
         List<string> options = new();
 
         foreach (string title in presetsTitles)

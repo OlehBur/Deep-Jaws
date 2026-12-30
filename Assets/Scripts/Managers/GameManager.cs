@@ -21,7 +21,7 @@ public class GameManager : IGameManager, IInitializable, IDisposable {
 
     public static float CurrentDefaultGameTime { get; private set; }
     public static readonly float DEFAULT_GAME_TIME = 1f;
-    public static readonly bool IsRunOnPC = GameStaticInfo.IsRunningOnPlayGamesPC() || Application.isEditor || IS_PC_DEMO;
+    public static readonly bool IsRunOnPC = GameStaticInfo.IsRunningOnPlayGamesPC() || Application.isEditor /*|| !Application.isMobilePlatform*/ || IS_PC_DEMO;
     public static float CurrentFixedDeltaTime { get; private set; } = FIXED_DELTA_TIME_MOBILE;
     public static bool IsGamePaused => DJTime.TimeScale == 0f;
 
